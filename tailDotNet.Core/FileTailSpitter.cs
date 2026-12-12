@@ -2,16 +2,14 @@
 
 public class FileTailSpitter
 {
-    private StreamReader _streamReader;
-
     public string GetLastLinesFromFile(FileWatchConfiguration conf)
     {
-        _streamReader = new StreamReader(new FileStream(conf.FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
-        SetStreamPosition(conf);
-        return _streamReader.ReadToEnd();
+        using var streamReader = new StreamReader(new FileStream(conf.FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        SetStreamPosition(conf, streamReader);
+        return streamReader.ReadToEnd();
     }
 
-    private void SetStreamPosition(FileWatchConfiguration conf)
+    private static void SetStreamPosition(FileWatchConfiguration conf, StreamReader streamReader)
     {
         if (conf.NumberOfLinesToOutputWhenWatchingStarts < 1) return;
 
@@ -22,7 +20,7 @@ public class FileTailSpitter
 
         var index = 1;
 
-        while (_streamReader.ReadLine() != null)
+        while (streamReader.ReadLine() != null)
         {
             if (lineNumberToStartTailingFrom == index) break;
 
