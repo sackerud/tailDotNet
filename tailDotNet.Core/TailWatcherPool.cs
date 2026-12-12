@@ -49,7 +49,9 @@ internal class TailWatcherPool
 
     public void Remove(IWatcher watcher)
     {
-        WatcherPool.Remove(new WathcherPoolObject(watcher));
+        var watcherPoolObject = WatcherPool.SingleOrDefault(w => ReferenceEquals(w.Watcher, watcher));
+        if (watcherPoolObject != null)
+            WatcherPool.Remove(watcherPoolObject);
     }
 
     public void ResumeAll()
