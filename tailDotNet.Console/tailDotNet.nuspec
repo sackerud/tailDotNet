@@ -5,7 +5,7 @@
     <!-- Read this before publishing packages to chocolatey.org: https://github.com/chocolatey/chocolatey/wiki/CreatePackages -->
     <id>taildotnet</id>
     <title>Tail DotNet</title>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <authors>sackerud</authors>
     <owners>sackerud</owners>
     <summary>An implementation of the UNIX tail command written in .Net</summary>
@@ -24,6 +24,7 @@
       <dependency id="" version="" />
     </dependencies>-->
     <releaseNotes>
+      1.0.1 Adds support for outputting UTF8 characters
       1.0.0 Self contained single-file executable for Windows
       0.1.5 Bugfix for the --version parameter
       0.1.4 Graceful shutdown when unhandled exceptions occur

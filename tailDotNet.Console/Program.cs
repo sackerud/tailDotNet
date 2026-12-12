@@ -7,6 +7,7 @@ public static class Program
 
     public static void Main(string[] args)
     {
+        System.Console.OutputEncoding = new UTF8Encoding(false);
         AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionHandler;
         System.Console.CancelKeyPress += ConsoleOnCancelKeyPress;
 
@@ -67,8 +68,8 @@ public static class Program
         if (options.Version) SpitVersionInfoAndExit(options);
 
         var conf = TailOptionsToFileWatchConfiguration(options);
-        ISleeper sleeper = new ThreadSleeper();
-        IStreamReader streamReader = new TailStreamReader(conf.FileName);
+        var sleeper = new ThreadSleeper();
+        var streamReader = new TailStreamReader(conf.FileName);
         TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
     }
 
@@ -143,8 +144,7 @@ public static class Program
 
         if (!File.Exists(fileName)) return new FileExistsAssertionResult
         {
-            AssertionFailedReason =
-                                                    $"{fileName} does not exist"
+            AssertionFailedReason = $"{fileName} does not exist"
         };
 
         return new FileExistsAssertionResult { FileExists = true };
