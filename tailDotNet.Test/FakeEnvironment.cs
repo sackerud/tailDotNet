@@ -1,14 +1,11 @@
-﻿using tailDotNet.Console;
+﻿namespace tailDotNet.Test;
 
-namespace tailDotNet.Test
+public class FakeEnvironment : IEnvironment
 {
-    public class FakeEnvironment : IEnvironment
-    {
-        public int LastExitCode { get; private set; }
+    public int LastExitCode { get; private set; }
 
-        public void Exit(int exitCode)
-        {
-            LastExitCode = exitCode;
-        }
+    public void Exit(int exitCode)
+    {
+        LastExitCode = exitCode;
     }
 }

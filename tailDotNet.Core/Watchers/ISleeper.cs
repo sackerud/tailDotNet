@@ -1,7 +1,6 @@
-﻿namespace tailDotNet.Watchers
+﻿namespace tailDotNet.Watchers;
+
+public interface ISleeper
 {
-	public interface ISleeper
-	{
-		void Sleep(int milliSecondsTimeout);
-	}
+    void Sleep(int milliSecondsTimeout);
 }

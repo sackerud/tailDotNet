@@ -1,17 +1,14 @@
-﻿using System.IO;
+﻿namespace tailDotNet.Ftp;
 
-namespace tailDotNet.Ftp
+public interface IFtpWatcher
 {
-	public interface IFtpWatcher
-	{
-		FileInfo Get(string filename);
-	}
+    FileInfo Get(string filename);
+}
 
-	class FtpWatcher : IFtpWatcher
-	{
-		public FileInfo Get(string filename)
-		{
-			return new FileInfo(filename);
-		}
-	}
+class FtpWatcher : IFtpWatcher
+{
+    public FileInfo Get(string filename)
+    {
+        return new FileInfo(filename);
+    }
 }

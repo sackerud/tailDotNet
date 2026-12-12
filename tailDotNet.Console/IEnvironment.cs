@@ -1,17 +1,14 @@
-﻿using System;
+﻿namespace tailDotNet.Console;
 
-namespace tailDotNet.Console
+public interface IEnvironment
 {
-    public interface IEnvironment
-    {
-        void Exit(int exitCode);
-    }
+    void Exit(int exitCode);
+}
 
-    public class RealEnvironment : IEnvironment
+public class RealEnvironment : IEnvironment
+{
+    public void Exit(int exitCode)
     {
-        public void Exit(int exitCode)
-        {
-            Environment.Exit(exitCode);
-        }
+        Environment.Exit(exitCode);
     }
 }

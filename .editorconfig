@@ -7,8 +7,10 @@
 
 #Core editorconfig formatting - indentation
 
-#use hard tabs for indentation
-indent_style = tab
+#use spaces for indentation
+indent_style = space
+indent_size = 4
+tab_width = 4
 
 #Formatting - new line options
 
