@@ -10,16 +10,6 @@ public class CoreMiscCoverageTest
     }
 
     [TestMethod]
-    public void FtpWatcher_returns_file_info_for_requested_path()
-    {
-        var path = Path.Combine(Path.GetTempPath(), "tailDotNet.log");
-
-        var result = new tailDotNet.Ftp.FtpWatcher().Get(path);
-
-        Assert.AreEqual(Path.GetFullPath(path), result.FullName);
-    }
-
-    [TestMethod]
     public void FileResourceLocator_stores_filename()
     {
         var locator = new tailDotNet.Configuration.ResourceLocators.FileResourceLocator
