@@ -16,4 +16,19 @@ public class VersionArgumentTest : BaseTest
         // Assert
         Assert.AreEqual(0, fakeEnvironment.LastExitCode);
     }
+
+    [TestMethod]
+    public void Utf8_output_encoding_should_be_set_when_starting_the_application()
+    {
+        // Arrange
+        var fakeEnvironment = new FakeEnvironment();
+        Program.CurrentEnvironment = fakeEnvironment;
+
+        // Act
+
+        Program.Main(new[] { "--version" });
+
+        // Assert
+        Assert.AreEqual(Encoding.UTF8.CodePage, System.Console.OutputEncoding.CodePage);
+    }
 }
