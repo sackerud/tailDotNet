@@ -16,10 +16,10 @@ public static class Program
             {
                 if (Options.Version)
                 {
-                    SpitVersionInfoAndExit();
+                    SpitVersionInfoAndExit(Options);
 
                     // XXX: Dirty trick to emulate that FakeEnvironment prevents further execution
-                    if (!(CurrentEnvironment is RealEnvironment)) return;
+                    if (CurrentEnvironment is not RealEnvironment) return;
                 }
 
                 System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(TailOptionsToFileWatchConfiguration(Options)));
@@ -43,23 +43,28 @@ public static class Program
 
     private static bool PopulateOptionsFromCommandArgs(string[] args)
     {
-        var parseResult = Parser.Default.ParseArguments<TailOptions>(args);
-        if (!(parseResult is Parsed<TailOptions> parsed)) return false;
-
-        Options = parsed.Value;
-
-        if (!string.IsNullOrWhiteSpace(Options.ExclusionFilter)
-            && !string.IsNullOrWhiteSpace(Options.InclusionFilter))
+        if (!CommandLineOptionsParser.TryParse(args, out var options, out var showHelp, out var error))
         {
-            throw new NotSupportedException("Exclusion filter and inclusion filter are mutually exclusive");
+            if (showHelp)
+            {
+                System.Console.WriteLine(options.GetUsage());
+            }
+            else if (error != null)
+            {
+                System.Console.Error.WriteLine(error);
+                System.Console.Error.WriteLine(options.GetUsage());
+            }
+
+            return false;
         }
 
+        Options = options;
         return true;
     }
 
     private static void StartFileWatch(TailOptions options)
     {
-        if (options.Version) SpitVersionInfoAndExit();
+        if (options.Version) SpitVersionInfoAndExit(options);
 
         var conf = TailOptionsToFileWatchConfiguration(options);
         ISleeper sleeper = new ThreadSleeper();
@@ -67,10 +72,13 @@ public static class Program
         TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
     }
 
-    private static void SpitVersionInfoAndExit()
+    private static void SpitVersionInfoAndExit(TailOptions options)
     {
         var version = GetAssemblyVersion();
-        System.Console.WriteLine(version.ToString());
+        var versionText = options.VersionIncludesApplicationName
+            ? $"{Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyTitleAttribute>().Title} {version}"
+            : version.ToString();
+        System.Console.WriteLine(versionText);
         CurrentEnvironment.Exit(0);
     }
 

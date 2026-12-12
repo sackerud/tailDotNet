@@ -13,6 +13,8 @@ dotnet publish $projectPath `
 	-p:PublishSingleFile=true `
 	-p:IncludeNativeLibrariesForSelfExtract=true `
 	-p:EnableCompressionInSingleFile=true `
+	-p:PublishTrimmed=true `
+	-p:TrimMode=link `
 	-p:DebugType=None `
 	--output $outputPath
 

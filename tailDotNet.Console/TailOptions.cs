@@ -1,35 +1,28 @@
 ﻿namespace tailDotNet.Console;
 
 /// <summary>
-/// TailOptions reflects the UNIX tail command options where feasable.
+/// TailOptions reflects the UNIX tail command options where feasible.
 /// </summary>
 public class TailOptions
 {
-    [Option('e', "excludefilter", HelpText = "don't write to the console if the specified string exists in the current tail", SetName = "filtering")]
     public string ExclusionFilter { get; set; }
-
-    [Option('f', "follow", Default = false, HelpText = "output appended data as the file grows")]
     public bool Follow { get; set; }
-
-    [Option('i', "includefilter", HelpText = "write to the console only if the specified string exists in the current tail", SetName = "filtering")]
     public string InclusionFilter { get; set; }
-
-    [Option('n', "lines", Default = 10, HelpText = "output the last N lines, instead of the last 10")]
-    public int Lines { get; set; }
-
-    [Option('s', "sleep-interval", Default = 1.0d, HelpText = "with -f, sleep for approximately s seconds (default 1.0) between iterations")]
-    public double SleepIntervalInSeconds { get; set; }
-
-    [Option('~', "version", Default = false, HelpText = "output version information and exit")]
+    public int Lines { get; set; } = 10;
+    public double SleepIntervalInSeconds { get; set; } = 1.0d;
     public bool Version { get; set; }
-
-    [Value(0, MetaName = "filename")]
+    internal bool VersionIncludesApplicationName { get; set; }
     public string Filename { get; set; }
 
     public string GetUsage()
     {
-        var parser = new Parser(settings => settings.HelpWriter = null);
-        var parseResult = parser.ParseArguments<TailOptions>(new[] { "--help" });
-        return HelpText.AutoBuild(parseResult);
+        return "Usage: tail [options] filename" + Environment.NewLine +
+               "  -e, --excludefilter <text>  Don't write lines containing this text" + Environment.NewLine +
+               "  -f, --follow               Output appended data as the file grows" + Environment.NewLine +
+               "  -i, --includefilter <text> Write only lines containing this text" + Environment.NewLine +
+               "  -n, --lines <number>       Output the last N lines (default: 10)" + Environment.NewLine +
+               "  -s, --sleep-interval <s>   Poll interval in seconds with -f (default: 1.0)" + Environment.NewLine +
+               "  -~, --version              Output version information and exit" + Environment.NewLine +
+               "  -h, --help                 Display this help screen";
     }
 }

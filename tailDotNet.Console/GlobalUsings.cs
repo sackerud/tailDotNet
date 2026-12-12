@@ -1,8 +1,6 @@
 ﻿global using System;
 global using System.IO;
 global using System.Reflection;
-global using CommandLine;
-global using CommandLine.Text;
 global using tailDotNet.Configuration;
 global using tailDotNet.Filtering;
 global using tailDotNet.Observers;

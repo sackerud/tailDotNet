@@ -35,6 +35,5 @@ To create a compressed, self-contained single-file Windows executable, run this 
 ```
 
 The script publishes `tailDotNet.Console\publish\win-x64\tail.exe`. It can run without installing the .NET runtime.
-For a different Windows architecture, pass its .NET runtime identifier, for example
-`-RuntimeIdentifier win-arm64`. Trimming is intentionally not enabled because the command-line parser
-uses reflection to populate options, which trimming breaks.
+The publish is trimmed to reduce the executable size. For a different Windows architecture, pass its .NET
+runtime identifier, for example `-RuntimeIdentifier win-arm64`.

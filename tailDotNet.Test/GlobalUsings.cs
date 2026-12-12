@@ -2,7 +2,6 @@
 global using System.Collections.Generic;
 global using System.IO;
 global using System.Text;
-global using CommandLine;
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using tailDotNet.Configuration;
 global using tailDotNet.Console;
