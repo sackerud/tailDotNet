@@ -28,6 +28,10 @@ You can also exclude stuff from the tail output by using the excludefilter. Like
 The solution targets .NET 11. Build it with `dotnet build tailDotNet.sln` and run the test suite
 with `dotnet test tailDotNet.Test\tailDotNet.Test.csproj`.
 
+## Publishing to Chocolatey
+
+### Create the executable
+
 To create a compressed, self-contained single-file Windows executable, run this from the repository root:
 
 ```powershell
@@ -37,3 +41,20 @@ To create a compressed, self-contained single-file Windows executable, run this 
 The script publishes `tailDotNet.Console\publish\win-x64\tail.exe`. It can run without installing the .NET runtime.
 The publish is trimmed to reduce the executable size. For a different Windows architecture, pass its .NET
 runtime identifier, for example `-RuntimeIdentifier win-arm64`.
+
+### Push to the Chocolatey repository
+1. Update the the version number and release notes in `tailDotNet.Console\tailDotNet.nuspec`.
+
+2. From the repository root, run:
+```powershell
+Push-Location .\tailDotNet.Console
+choco pack .\tailDotNet.nuspec
+Pop-Location
+```
+
+3. Push the package to Chocolatey:
+```powershell
+choco push .\tailDotNet.Console\taildotnet.<major.minor.patch>.nupkg `
+  --source https://push.chocolatey.org/ `
+  --api-key="$env:CHOCO_API_KEY"
+```
