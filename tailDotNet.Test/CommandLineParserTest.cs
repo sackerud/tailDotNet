@@ -1,31 +1,26 @@
-﻿using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿namespace tailDotNet.Test;
 
-namespace tailDotNet.Test
+[TestClass]
+public class CommandLineParserTest
 {
-	[TestClass]
-	public class CommandLineParserTest
-	{
-		[TestMethod]
-		public void ParseInclusionFilterFromArguments()
-		{
-			var options = new Console.TailOptions();
-			CommandLine.Parser.Default.ParseArguments(new[] { "-i", "boing" }, options);
+    [TestMethod]
+    public void ParseInclusionFilterFromArguments()
+    {
+        var result = Parser.Default.ParseArguments<Console.TailOptions>(new[] { "-i", "boing" });
+        var options = ((Parsed<Console.TailOptions>)result).Value;
 
-			Assert.AreEqual("boing", options.InclusionFilter);
-		}
+        Assert.AreEqual("boing", options.InclusionFilter);
+    }
 
-		[TestMethod]
-		[ExpectedException(typeof(NotSupportedException))]
-		public void Inclusion_and_exclusion_filter_should_be_mutually_exclusive()
-		{
-			var args = new[]
-			{
-				"-e", "Exclude this",
-				"-i", "Include this"
-			};
+    [TestMethod]
+    public void Inclusion_and_exclusion_filter_should_be_mutually_exclusive()
+    {
+        var args = new[]
+        {
+                "-e", "Exclude this",
+                "-i", "Include this"
+            };
 
-			Console.Program.Main(args);
-		}
-	}
+        Assert.ThrowsExactly<NotSupportedException>(() => Console.Program.Main(args));
+    }
 }

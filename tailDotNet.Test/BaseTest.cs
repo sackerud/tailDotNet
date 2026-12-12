@@ -1,15 +1,11 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using tailDotNet.Console;
+﻿namespace tailDotNet.Test;
 
-namespace tailDotNet.Test
+[TestClass]
+public class BaseTest
 {
-    [TestClass]
-    public class BaseTest
+    [TestInitialize]
+    public void Initialize()
     {
-        [TestInitialize]
-        public void Initialize()
-        {
-            Program.Options = new TailOptions();
-        }
+        Program.Options = new TailOptions();
     }
 }

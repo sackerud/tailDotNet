@@ -1,7 +1,6 @@
-﻿namespace tailDotNet.Configuration.ResourceLocators
-{
-	public interface IResourceLocator
-	{
+﻿namespace tailDotNet.Configuration.ResourceLocators;
 
-	}
+public interface IResourceLocator
+{
+
 }
