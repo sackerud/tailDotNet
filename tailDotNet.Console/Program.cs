@@ -1,169 +1,160 @@
-﻿using System;
-using System.IO;
-using System.Reflection;
-using CommandLine;
-using tailDotNet.Configuration;
-using tailDotNet.Filtering;
-using tailDotNet.Observers;
-using tailDotNet.Watchers;
+﻿namespace tailDotNet.Console;
 
-namespace tailDotNet.Console
+public static class Program
 {
-    public static class Program
+    internal static TailOptions Options = new TailOptions();
+    internal static IEnvironment CurrentEnvironment { get; set; } = new RealEnvironment();
+
+    public static void Main(string[] args)
     {
-        internal static TailOptions Options = new TailOptions();
-        internal static IEnvironment CurrentEnvironment { get; set; } = new RealEnvironment();
+        AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionHandler;
+        System.Console.CancelKeyPress += ConsoleOnCancelKeyPress;
 
-        public static void Main(string[] args)
+        try
         {
-            AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionHandler;
-            System.Console.CancelKeyPress += ConsoleOnCancelKeyPress;
-
-            try
+            if (PopulateOptionsFromCommandArgs(args))
             {
-                if (PopulateOptionsFromCommandArgs(args))
+                if (Options.Version)
                 {
-                    if (Options.Version)
-                    {
-                        SpitVersionInfoAndExit();
+                    SpitVersionInfoAndExit();
 
-                        // XXX: Dirty trick to emulate that FakeEnvironment prevents further execution
-                        if (!(CurrentEnvironment is RealEnvironment)) return;
-                    }
-
-                    System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(TailOptionsToFileWatchConfiguration(Options)));
-
-                    if (Options.Follow) StartFileWatch(Options);
+                    // XXX: Dirty trick to emulate that FakeEnvironment prevents further execution
+                    if (!(CurrentEnvironment is RealEnvironment)) return;
                 }
-            }
-            finally
-            {
-                ResetColorInConsole();
+
+                System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(TailOptionsToFileWatchConfiguration(Options)));
+
+                if (Options.Follow) StartFileWatch(Options);
             }
         }
-
-        private static void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
+        finally
         {
-            System.Console.WriteLine("An unexpected exception occured. Stack trace:{0}{1}" , Environment.NewLine, e.ExceptionObject.ToString());
-            System.Console.WriteLine("Terminating...");
             ResetColorInConsole();
-            CurrentEnvironment.Exit(1);
+        }
+    }
+
+    private static void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
+    {
+        System.Console.WriteLine("An unexpected exception occured. Stack trace:{0}{1}", Environment.NewLine, e.ExceptionObject.ToString());
+        System.Console.WriteLine("Terminating...");
+        ResetColorInConsole();
+        CurrentEnvironment.Exit(1);
+    }
+
+    private static bool PopulateOptionsFromCommandArgs(string[] args)
+    {
+        var parseResult = Parser.Default.ParseArguments<TailOptions>(args);
+        if (!(parseResult is Parsed<TailOptions> parsed)) return false;
+
+        Options = parsed.Value;
+
+        if (!string.IsNullOrWhiteSpace(Options.ExclusionFilter)
+            && !string.IsNullOrWhiteSpace(Options.InclusionFilter))
+        {
+            throw new NotSupportedException("Exclusion filter and inclusion filter are mutually exclusive");
         }
 
-        private static bool PopulateOptionsFromCommandArgs(string[] args)
+        return true;
+    }
+
+    private static void StartFileWatch(TailOptions options)
+    {
+        if (options.Version) SpitVersionInfoAndExit();
+
+        var conf = TailOptionsToFileWatchConfiguration(options);
+        ISleeper sleeper = new ThreadSleeper();
+        IStreamReader streamReader = new TailStreamReader(conf.FileName);
+        TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
+    }
+
+    private static void SpitVersionInfoAndExit()
+    {
+        var version = GetAssemblyVersion();
+        System.Console.WriteLine(version.ToString());
+        CurrentEnvironment.Exit(0);
+    }
+
+    private static Version GetAssemblyVersion()
+    {
+        return Assembly.GetExecutingAssembly().GetName().Version;
+    }
+
+    private static FileWatchConfiguration TailOptionsToFileWatchConfiguration(TailOptions options)
+    {
+        var assertionResult = AssertFileExists(options);
+        if (!assertionResult.FileExists)
         {
-            var parseResult = Parser.Default.ParseArguments<TailOptions>(args);
-            if (!(parseResult is Parsed<TailOptions> parsed)) return false;
+            System.Console.WriteLine(assertionResult.AssertionFailedReason);
+            CurrentEnvironment.Exit(0);
+        }
 
-            Options = parsed.Value;
+        var conf = new FileWatchConfiguration
+        {
+            PollIntervalInMs = (int)options.SleepIntervalInSeconds * 1000,
+            Observer = new ConsoleObserver(),
+            FileName = options.Filename,
+            NumberOfLinesToOutputWhenWatchingStarts = options.Lines
+        };
 
-            if (!string.IsNullOrWhiteSpace(Options.ExclusionFilter)
-                && !string.IsNullOrWhiteSpace(Options.InclusionFilter))
+        if (!string.IsNullOrWhiteSpace(options.InclusionFilter))
+        {
+            conf.WatchFilter = new WatchFilter
             {
-                throw new NotSupportedException("Exclusion filter and inclusion filter are mutually exclusive");
-            }
-
-            return true;
+                InclusionFilter = new Filter
+                {
+                    SimpleFilter = options.InclusionFilter
+                }
+            };
         }
 
-        private static void StartFileWatch(TailOptions options)
+        if (!string.IsNullOrWhiteSpace(options.ExclusionFilter))
         {
-            if (options.Version) SpitVersionInfoAndExit();
+            conf.WatchFilter = new WatchFilter
+            {
+                ExclusionFilter = new Filter
+                {
+                    SimpleFilter = options.ExclusionFilter
+                }
+            };
+        }
 
-            var conf = TailOptionsToFileWatchConfiguration(options);
-            ISleeper sleeper = new ThreadSleeper();
-            IStreamReader streamReader = new TailStreamReader(conf.FileName);
-            TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
-		}
+        return conf;
+    }
 
-		private static void SpitVersionInfoAndExit()
-		{
-			var version = GetAssemblyVersion();
-			System.Console.WriteLine(version.ToString());
-			CurrentEnvironment.Exit(0);
-		}
+    private static FileExistsAssertionResult AssertFileExists(TailOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.Filename))
+        {
+            return new FileExistsAssertionResult
+            {
+                AssertionFailedReason = $"You must specify a file to tail. Example: 'tail someLogFile.log'{Environment.NewLine}{options.GetUsage()}"
+            };
+        }
 
-		private static Version GetAssemblyVersion()
-		{
-			return Assembly.GetExecutingAssembly().GetName().Version;
-		}
+        var fileName = options.Filename;
 
-		private static FileWatchConfiguration TailOptionsToFileWatchConfiguration(TailOptions options)
-		{
-			var assertionResult = AssertFileExists(options);
-			if (!assertionResult.FileExists)
-			{
-				System.Console.WriteLine(assertionResult.AssertionFailedReason);
-				CurrentEnvironment.Exit(0);
-			}
+        if (!File.Exists(fileName)) return new FileExistsAssertionResult
+        {
+            AssertionFailedReason =
+                                                    $"{fileName} does not exist"
+        };
 
-			var conf = new FileWatchConfiguration
-			{
-				PollIntervalInMs = (int) options.SleepIntervalInSeconds*1000,
-				Observer = new ConsoleObserver(),
-				FileName = options.Filename,
-				NumberOfLinesToOutputWhenWatchingStarts = options.Lines
-			};
+        return new FileExistsAssertionResult { FileExists = true };
+    }
 
-			if (!string.IsNullOrWhiteSpace(options.InclusionFilter))
-			{
-				conf.WatchFilter = new WatchFilter
-				{
-					InclusionFilter = new Filter
-					{
-						SimpleFilter = options.InclusionFilter
-					}
-				};
-			}
+    private static void ConsoleOnCancelKeyPress(object sender, ConsoleCancelEventArgs consoleCancelEventArgs)
+    {
+        ResetColorInConsole();
+    }
 
-			if (!string.IsNullOrWhiteSpace(options.ExclusionFilter))
-			{
-				conf.WatchFilter = new WatchFilter
-				{
-					ExclusionFilter = new Filter
-					{
-						SimpleFilter = options.ExclusionFilter
-					}
-				};
-			}
+    private static void ResetColorInConsole()
+    {
+        System.Console.ResetColor();
+    }
+}
 
-			return conf;
-		}
-
-		private static FileExistsAssertionResult AssertFileExists(TailOptions options)
-		{
-			if (string.IsNullOrWhiteSpace(options.Filename))
-			{
-				return new FileExistsAssertionResult
-				{
-					AssertionFailedReason = $"You must specify a file to tail. Example: 'tail someLogFile.log'{Environment.NewLine}{options.GetUsage()}"
-				};
-			}
-
-			var fileName = options.Filename;
-
-			if (!File.Exists(fileName)) return new FileExistsAssertionResult
-													{ AssertionFailedReason =
-														$"{fileName} does not exist"
-													};
-
-			return new FileExistsAssertionResult { FileExists = true };
-		}
-
-		private static void ConsoleOnCancelKeyPress(object sender, ConsoleCancelEventArgs consoleCancelEventArgs)
-		{
-			ResetColorInConsole();
-		}
-
-		private static void ResetColorInConsole()
-		{
-			System.Console.ResetColor();
-		}
-	}
-
-	internal class FileExistsAssertionResult
-	{
-		public bool FileExists { get; set; }
-		public string AssertionFailedReason { get; set; }
-	}
+internal class FileExistsAssertionResult
+{
+    public bool FileExists { get; set; }
+    public string AssertionFailedReason { get; set; }
 }
