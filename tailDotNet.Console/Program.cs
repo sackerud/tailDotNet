@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using CommandLine;
 using tailDotNet.Configuration;
@@ -53,9 +52,10 @@ namespace tailDotNet.Console
 
         private static bool PopulateOptionsFromCommandArgs(string[] args)
         {
-            var argsParsedSuccessfully = Parser.Default.ParseArguments(args, Options);
+            var parseResult = Parser.Default.ParseArguments<TailOptions>(args);
+            if (!(parseResult is Parsed<TailOptions> parsed)) return false;
 
-            if (!argsParsedSuccessfully) return false;
+            Options = parsed.Value;
 
             if (!string.IsNullOrWhiteSpace(Options.ExclusionFilter)
                 && !string.IsNullOrWhiteSpace(Options.InclusionFilter))
@@ -101,7 +101,7 @@ namespace tailDotNet.Console
 			{
 				PollIntervalInMs = (int) options.SleepIntervalInSeconds*1000,
 				Observer = new ConsoleObserver(),
-				FileName = options.Filename.First(),
+				FileName = options.Filename,
 				NumberOfLinesToOutputWhenWatchingStarts = options.Lines
 			};
 
@@ -132,15 +132,15 @@ namespace tailDotNet.Console
 
 		private static FileExistsAssertionResult AssertFileExists(TailOptions options)
 		{
-		    if (!options.Filename.Any())
-		    {
-		        return new FileExistsAssertionResult
-		        {
-		            AssertionFailedReason = $"You must specify a file to tail. Example: 'tail someLogFile.log'{Environment.NewLine}{options.GetUsage()}"
-		        };
-		    }
+			if (string.IsNullOrWhiteSpace(options.Filename))
+			{
+				return new FileExistsAssertionResult
+				{
+					AssertionFailedReason = $"You must specify a file to tail. Example: 'tail someLogFile.log'{Environment.NewLine}{options.GetUsage()}"
+				};
+			}
 
-			var fileName = options.Filename.First();
+			var fileName = options.Filename;
 
 			if (!File.Exists(fileName)) return new FileExistsAssertionResult
 													{ AssertionFailedReason =

@@ -1,4 +1,5 @@
 ﻿using System;
+using CommandLine;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace tailDotNet.Test
@@ -9,14 +10,13 @@ namespace tailDotNet.Test
 		[TestMethod]
 		public void ParseInclusionFilterFromArguments()
 		{
-			var options = new Console.TailOptions();
-			CommandLine.Parser.Default.ParseArguments(new[] { "-i", "boing" }, options);
+			var result = Parser.Default.ParseArguments<Console.TailOptions>(new[] { "-i", "boing" });
+			var options = ((Parsed<Console.TailOptions>)result).Value;
 
 			Assert.AreEqual("boing", options.InclusionFilter);
 		}
 
 		[TestMethod]
-		[ExpectedException(typeof(NotSupportedException))]
 		public void Inclusion_and_exclusion_filter_should_be_mutually_exclusive()
 		{
 			var args = new[]
@@ -25,7 +25,7 @@ namespace tailDotNet.Test
 				"-i", "Include this"
 			};
 
-			Console.Program.Main(args);
+			Assert.ThrowsExactly<NotSupportedException>(() => Console.Program.Main(args));
 		}
 	}
 }

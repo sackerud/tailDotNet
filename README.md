@@ -5,6 +5,10 @@ Build status: ![](https://sackerud.visualstudio.com/_apis/public/build/definitio
 
 An implementation of the UNIX tail command in .Net.
 
+## Build
+
+The solution targets .NET 11. Build it with `dotnet build tailDotNet.sln` and run the test suite with `dotnet test tailDotNet.Test\tailDotNet.Test.csproj`. The command-line application requires the .NET 11 runtime unless published as a self-contained application.
+
 If you just want to try it out I recommend installing tailDotNet using Chocolatey: https://chocolatey.org/packages/taildotnet. Simply open a command prompt with administrative privileges and type
     `choco install taildotnet`
 
