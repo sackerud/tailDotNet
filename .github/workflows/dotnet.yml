@@ -24,5 +24,42 @@ jobs:
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
+    - name: Test with coverage
+      run: dotnet test --no-build --collect:"XPlat Code Coverage" --verbosity normal
+    - name: Add coverage to job summary
+      if: always()
+      shell: bash
+      run: |
+        report=$(find . -path '*/TestResults/*/coverage.cobertura.xml' -print -quit)
+        if [ -z "$report" ]; then
+          echo "## Code coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo "Coverage report was not generated." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        python3 - "$report" <<'PY'
+        import os
+        import sys
+        import xml.etree.ElementTree as ET
+
+        coverage = ET.parse(sys.argv[1]).getroot()
+        lines_covered = coverage.attrib["lines-covered"]
+        lines_valid = coverage.attrib["lines-valid"]
+        branches_covered = coverage.attrib["branches-covered"]
+        branches_valid = coverage.attrib["branches-valid"]
+        summary = (
+            "## Code coverage\n\n"
+            "| Metric | Covered | Total | Coverage |\n"
+            "| --- | ---: | ---: | ---: |\n"
+            f"| Lines | {lines_covered} | {lines_valid} | {float(coverage.attrib['line-rate']):.1%} |\n"
+            f"| Branches | {branches_covered} | {branches_valid} | {float(coverage.attrib['branch-rate']):.1%} |\n"
+        )
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+            file.write(summary)
+        PY
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: code-coverage
+        path: "**/TestResults/**/coverage.cobertura.xml"
+        if-no-files-found: warn
