@@ -1,7 +1,7 @@
 tailDotNet
 ==========
 
-Build status: ![](https://sackerud.visualstudio.com/_apis/public/build/definitions/575e1658-666f-41b6-8054-c1a6aa17542b/1/badge)
+Build status: ![]([![.NET](https://github.com/sackerud/tailDotNet/actions/workflows/dotnet.yml/badge.svg)](https://github.com/sackerud/tailDotNet/actions/workflows/dotnet.yml))
 
 An implementation of the UNIX tail command in .Net.
 
