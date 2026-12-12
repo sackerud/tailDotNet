@@ -10,17 +10,6 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
 
     private long _lastMaxOffset;
 
-    public FileWatcher(FileWatchConfiguration fileWatchConfiguration, IStreamReader streamReader, ISleeper sleeper)
-    {
-        if (streamReader == null) throw new ArgumentNullException(nameof(streamReader));
-        if (sleeper == null) throw new ArgumentNullException(nameof(sleeper));
-        if (fileWatchConfiguration == null) throw new ArgumentNullException(nameof(fileWatchConfiguration));
-
-        Configuration = fileWatchConfiguration;
-        _reader = streamReader;
-        _sleeper = sleeper;
-    }
-
     /// <summary>
     /// Internal constructor to enable adding the configuration after the instance has been created
     /// </summary>

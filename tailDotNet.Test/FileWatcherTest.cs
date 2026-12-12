@@ -4,6 +4,18 @@
 public class FileWatcherTest
 {
     [TestMethod]
+    public void Constructor_should_throw_when_streamReader_is_null()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(null, new FakeSleeper()));
+    }
+
+    [TestMethod]
+    public void Constructor_should_throw_when_sleeper_is_null()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(new FakeStreamReader(), null));
+    }
+
+    [TestMethod]
     public void IsPaused_should_return_after_calling_pause()
     {
         IWatcher fileWatcher = new FakeFileWatcher();
