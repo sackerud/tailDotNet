@@ -18,8 +18,8 @@
     <copyright></copyright>
     <licenseUrl>https://github.com/sackerud/tailDotNet/blob/master/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <!-- Important note about https://cdn.rawgit.com: Files are cached permanently after the first request. Use commit URLs when updating the icon. -->
-    <!--<iconUrl>http://cdn.rawgit.com/__CHOCO_PKG_MAINTAINER_REPO__/master/icons/__NAME__.png</iconUrl>-->
+    <!-- Chocolatey caches icon URLs; use a commit-specific URL if you change the icon. -->
+    <iconUrl>https://raw.githubusercontent.com/sackerud/tailDotNet/master/tailDotNet.Console/tails.png</iconUrl>
     <!--<dependencies>
       <dependency id="" version="" />
     </dependencies>-->
