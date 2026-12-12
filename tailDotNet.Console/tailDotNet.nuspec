@@ -17,6 +17,9 @@
     <tags>tail reading logs</tags>
     <copyright></copyright>
     <licenseUrl>https://github.com/sackerud/tailDotNet/blob/master/LICENSE</licenseUrl>
+    <bugTrackerUrl>https://github.com/sackerud/tailDotNet/issues</bugTrackerUrl>
+    <projectSourceUrl>https://github.com/sackerud/tailDotNet</projectSourceUrl>
+    <packageSourceUrl>https://community.chocolatey.org/packages/taildotnet</packageSourceUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <!-- Chocolatey caches icon URLs; use a commit-specific URL if you change the icon. -->
     <iconUrl>https://raw.githubusercontent.com/sackerud/tailDotNet/master/tailDotNet.Console/tails.png</iconUrl>
