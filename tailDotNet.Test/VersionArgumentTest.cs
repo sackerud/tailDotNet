@@ -1,7 +1,7 @@
 ﻿namespace tailDotNet.Test;
 
 [TestClass]
-public class VersionArgumentTest : BaseTest
+public class VersionArgumentTest
 {
     [TestMethod]
     public void Sending_version_argument_should_exit_cleanly_with_exitCode_0()
