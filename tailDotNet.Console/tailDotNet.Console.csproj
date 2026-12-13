@@ -4,7 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>tailDotNet.Console</RootNamespace>
     <AssemblyName>tail</AssemblyName>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyTitle>tailDotNet.Console</AssemblyTitle>
+    <Product>tailDotNet.Console</Product>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\tailDotNet.Core\tailDotNet.Core.csproj" />

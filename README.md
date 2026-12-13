@@ -30,40 +30,25 @@ You can also exclude stuff from the tail output by using the excludefilter. Like
 
 ## Build 🛠️
 
-The solution targets .NET 11. Build it with `dotnet build tailDotNet.sln` and run the test suite
+The solution targets .NET 11. The release version is defined once in `Directory.Build.props` and is used for the assembly versions and package metadata. Build it with `dotnet build tailDotNet.sln` and run the test suite
 with `dotnet test tailDotNet.Test\tailDotNet.Test.csproj`.
 
-## Publishing to Chocolatey
+## Publishing
 
-### Create the executable
+1. Update `<Version>` in `Directory.Build.props` and add the release notes to `tailDotNet.Console\tailDotNet.nuspec`.
+2. From the repository root, publish the self-contained Windows executable and prepare the Chocolatey package and WinGet manifests:
 
-To create a compressed, self-contained single-file Windows executable, run this from the repository root:
+   ```powershell
+   .\tailDotNet.Console\publish-windows.ps1
+   .\prepare-release.ps1
+   ```
 
-```powershell
-.\tailDotNet.Console\publish-windows.ps1
-```
+   The executable is written to `tailDotNet.Console\publish\win-x64\tail.exe`. The release script reads the version from `Directory.Build.props`, passes it to `choco pack`, and generates and validates manifests under `manifests\s\Sackerud\tailDotNet\<version>` using the executable's SHA-256 checksum.
+3. Upload that exact `tail.exe` as an asset named `tail.exe` on the matching `v<version>` GitHub release, then submit the generated manifests to the [WinGet community repository](https://github.com/microsoft/winget-pkgs).
+4. Push the Chocolatey package from `tailDotNet.Console`:
 
-The script publishes `tailDotNet.Console\publish\win-x64\tail.exe`. It can run without installing the .NET runtime.
-The publish is trimmed to reduce the executable size. For a different Windows architecture, pass its .NET
-runtime identifier, for example `-RuntimeIdentifier win-arm64`.
-
-### Push to the Chocolatey repository
-1. Update the the version number and release notes in `tailDotNet.Console\tailDotNet.nuspec`.
-
-2. From the repository root, run:
-```powershell
-Push-Location .\tailDotNet.Console
-choco pack .\tailDotNet.nuspec
-Pop-Location
-```
-
-3. Push the package to Chocolatey:
-```powershell
-choco push .\tailDotNet.Console\taildotnet.<major.minor.patch>.nupkg `
-  --source https://push.chocolatey.org/ `
-  --api-key="$env:CHOCO_API_KEY"
-```
-
-### Publishing to WinGet
-
-The v1.0.1 manifest is in `manifests\s\Sackerud\tailDotNet\1.0.1`. Before submitting it to the [WinGet community repository](https://github.com/microsoft/winget-pkgs), upload the exact `tail.exe` produced by `publish-windows.ps1` as an asset named `tail.exe` on the `v1.0.1` GitHub release. The manifest URL and SHA-256 must match that uploaded file. Update the manifest version, release URL, and checksum for each subsequent release.
+   ```powershell
+   choco push .\taildotnet.<version>.nupkg `
+     --source https://push.chocolatey.org/ `
+     --api-key="$env:CHOCO_API_KEY"
+   ```
