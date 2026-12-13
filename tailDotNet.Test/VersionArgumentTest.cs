@@ -31,4 +31,27 @@ public class VersionArgumentTest
         // Assert
         Assert.AreEqual(Encoding.UTF8.CodePage, System.Console.OutputEncoding.CodePage);
     }
+
+    [TestMethod]
+    public void Version_number_should_be_1_0_1()
+    {
+        var originalEnvironment = Program.CurrentEnvironment;
+        var originalOutput = System.Console.Out;
+        using var output = new StringWriter();
+
+        try
+        {
+            Program.CurrentEnvironment = new FakeEnvironment();
+            System.Console.SetOut(output);
+
+            Program.Main(new[] { "--version" });
+        }
+        finally
+        {
+            System.Console.SetOut(originalOutput);
+            Program.CurrentEnvironment = originalEnvironment;
+        }
+
+        Assert.AreEqual($"tailDotNet.Console 1.0.1.0{Environment.NewLine}", output.ToString());
+    }
 }
