@@ -13,6 +13,11 @@ Simply open a command prompt with administrative privileges and type:
 choco install taildotnet
 ```
 
+After the WinGet package is accepted, it can also be installed with:
+```
+winget install --id Sackerud.tailDotNet --exact
+```
+
 Start tailing a file by typing `tail -f someFileName.log` in a command prompt.
 
 Only interested of changes that contains "error"? Use the includefilter parameter:
@@ -58,3 +63,7 @@ choco push .\tailDotNet.Console\taildotnet.<major.minor.patch>.nupkg `
   --source https://push.chocolatey.org/ `
   --api-key="$env:CHOCO_API_KEY"
 ```
+
+### Publishing to WinGet
+
+The v1.0.1 manifest is in `manifests\s\Sackerud\tailDotNet\1.0.1`. Before submitting it to the [WinGet community repository](https://github.com/microsoft/winget-pkgs), upload the exact `tail.exe` produced by `publish-windows.ps1` as an asset named `tail.exe` on the `v1.0.1` GitHub release. The manifest URL and SHA-256 must match that uploaded file. Update the manifest version, release URL, and checksum for each subsequent release.
