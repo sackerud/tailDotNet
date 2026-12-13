@@ -30,8 +30,9 @@ You can also exclude stuff from the tail output by using the excludefilter. Like
 
 ## Build 🛠️
 
-The solution targets .NET 11. The release version is defined once in `Directory.Build.props` and is used for the assembly versions and package metadata. Build it with `dotnet build tailDotNet.sln` and run the test suite
-with `dotnet test tailDotNet.Test\tailDotNet.Test.csproj`.
+The solution targets .NET 11. Build it with `dotnet build` and run the test suite with `dotnet test`.
+
+The release version is defined once in `Directory.Build.props` and is used for the assembly versions and package metadata.
 
 ## Publishing
 
