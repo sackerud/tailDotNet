@@ -3,6 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>tailDotNet</RootNamespace>
     <AssemblyName>tailDotNet</AssemblyName>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyTitle>tailDotNet</AssemblyTitle>
+    <Product>tailDotNet</Product>
   </PropertyGroup>
 </Project>

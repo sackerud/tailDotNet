@@ -13,6 +13,11 @@ Simply open a command prompt with administrative privileges and type:
 choco install taildotnet
 ```
 
+After the WinGet package is accepted, it can also be installed with:
+```
+winget install --id Sackerud.tailDotNet --exact
+```
+
 Start tailing a file by typing `tail -f someFileName.log` in a command prompt.
 
 Only interested of changes that contains "error"? Use the includefilter parameter:
@@ -25,36 +30,26 @@ You can also exclude stuff from the tail output by using the excludefilter. Like
 
 ## Build 🛠️
 
-The solution targets .NET 11. Build it with `dotnet build tailDotNet.sln` and run the test suite
-with `dotnet test tailDotNet.Test\tailDotNet.Test.csproj`.
+The solution targets .NET 11. Build it with `dotnet build` and run the test suite with `dotnet test`.
 
-## Publishing to Chocolatey
+The release version is defined once in `Directory.Build.props` and is used for the assembly versions and package metadata.
 
-### Create the executable
+## Publishing
 
-To create a compressed, self-contained single-file Windows executable, run this from the repository root:
+1. Update `<Version>` in `Directory.Build.props` and add the release notes to `tailDotNet.Console\tailDotNet.nuspec`.
+2. From the repository root, publish the self-contained Windows executable and prepare the Chocolatey package and WinGet manifests:
 
-```powershell
-.\tailDotNet.Console\publish-windows.ps1
-```
+   ```powershell
+   .\tailDotNet.Console\publish-windows.ps1
+   .\prepare-release.ps1
+   ```
 
-The script publishes `tailDotNet.Console\publish\win-x64\tail.exe`. It can run without installing the .NET runtime.
-The publish is trimmed to reduce the executable size. For a different Windows architecture, pass its .NET
-runtime identifier, for example `-RuntimeIdentifier win-arm64`.
+   The executable is written to `tailDotNet.Console\publish\win-x64\tail.exe`. The release script reads the version from `Directory.Build.props`, passes it to `choco pack`, and generates and validates manifests under `manifests\s\Sackerud\tailDotNet\<version>` using the executable's SHA-256 checksum.
+3. Upload that exact `tail.exe` as an asset named `tail.exe` on the matching `v<version>` GitHub release, then submit the generated manifests to the [WinGet community repository](https://github.com/microsoft/winget-pkgs).
+4. Push the Chocolatey package from `tailDotNet.Console`:
 
-### Push to the Chocolatey repository
-1. Update the the version number and release notes in `tailDotNet.Console\tailDotNet.nuspec`.
-
-2. From the repository root, run:
-```powershell
-Push-Location .\tailDotNet.Console
-choco pack .\tailDotNet.nuspec
-Pop-Location
-```
-
-3. Push the package to Chocolatey:
-```powershell
-choco push .\tailDotNet.Console\taildotnet.<major.minor.patch>.nupkg `
-  --source https://push.chocolatey.org/ `
-  --api-key="$env:CHOCO_API_KEY"
-```
+   ```powershell
+   choco push .\taildotnet.<version>.nupkg `
+     --source https://push.chocolatey.org/ `
+     --api-key="$env:CHOCO_API_KEY"
+   ```
