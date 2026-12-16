@@ -18,9 +18,9 @@ if (-not [version]::TryParse($version, [ref]$versionParts)) {
 	throw "Version '$version' must be a numeric version supported by WinGet."
 }
 
-$installerPath = Join-Path $repositoryRoot "tailDotNet.Console\publish\win-x64\tail.exe"
+$installerPath = Join-Path $repositoryRoot "src\tailDotNet.Console\publish\win-x64\tail.exe"
 if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
-	throw "Published executable not found at '$installerPath'. Run tailDotNet.Console\publish-windows.ps1 first."
+	throw "Published executable not found at '$installerPath'. Run src\tailDotNet.Console\publish-windows.ps1 first."
 }
 
 $installerSha256 = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash
@@ -89,7 +89,7 @@ else {
 	Write-Warning "winget was not found; generated manifests were not validated."
 }
 
-$consoleDirectory = Join-Path $repositoryRoot "tailDotNet.Console"
+$consoleDirectory = Join-Path $repositoryRoot "src\tailDotNet.Console"
 Push-Location $consoleDirectory
 try {
 	& choco pack ".\tailDotNet.nuspec" "--version=$version"

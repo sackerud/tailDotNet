@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>tailDotNet.Console</RootNamespace>
+    <AssemblyName>tail</AssemblyName>
+    <AssemblyTitle>tailDotNet.Console</AssemblyTitle>
+    <Product>tailDotNet.Console</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\tailDotNet.Core\tailDotNet.Core.csproj" />
+  </ItemGroup>
+</Project>
