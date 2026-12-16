@@ -21,11 +21,11 @@ jobs:
       with:
         dotnet-version: 11.0.x
     - name: Restore dependencies
-      run: dotnet restore
+      run: dotnet restore tailDotNet.sln
     - name: Build
-      run: dotnet build --no-restore
+      run: dotnet build tailDotNet.sln --no-restore
     - name: Test with coverage
-      run: dotnet test --no-build --collect:"XPlat Code Coverage" --verbosity normal
+      run: dotnet test src/tailDotNet.Test/tailDotNet.Test.csproj --no-build --collect:"XPlat Code Coverage" --verbosity normal
     - name: Add coverage to job summary
       if: always()
       shell: bash
