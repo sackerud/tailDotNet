@@ -13,7 +13,7 @@ public class ConsoleObserverTest
         try
         {
             System.Console.SetOut(output);
-            var observer = new tailDotNet.Observers.ConsoleObserver();
+            var observer = new ConsoleObserver();
 
             observer.OnNext(new TailPayload { TailEvent = FileEvent.NotFound, TailString = "ignored" });
             observer.OnNext(new TailPayload { TailEvent = FileEvent.TailGrown, TailString = string.Empty });
@@ -33,11 +33,11 @@ public class ConsoleObserverTest
     [TestMethod]
     public void OnError_and_OnCompleted_throw_their_errors()
     {
-        var observer = new tailDotNet.Observers.ConsoleObserver();
+        var observer = new ConsoleObserver();
         var expected = new InvalidOperationException("observer error");
 
         var actual = Assert.ThrowsExactly<InvalidOperationException>(() => observer.OnError(expected));
         Assert.AreSame(expected, actual);
-        Assert.ThrowsExactly<NotImplementedException>(() => observer.OnCompleted());
+        Assert.ThrowsExactly<NotImplementedException>(observer.OnCompleted);
     }
 }

@@ -2,7 +2,7 @@
 
 public static class Program
 {
-    internal static TailOptions Options = new TailOptions();
+    internal static TailOptions Options = new();
     internal static IEnvironment CurrentEnvironment { get; set; } = new RealEnvironment();
 
     public static void Main(string[] args)
@@ -36,7 +36,7 @@ public static class Program
 
     private static void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
     {
-        System.Console.WriteLine("An unexpected exception occured. Stack trace:{0}{1}", Environment.NewLine, e.ExceptionObject.ToString());
+        System.Console.WriteLine($"An unexpected exception occured. Stack trace:{Environment.NewLine}{e.ExceptionObject.ToString()}");
         System.Console.WriteLine("Terminating...");
         ResetColorInConsole();
         CurrentEnvironment.Exit(1);
@@ -70,7 +70,8 @@ public static class Program
         var conf = TailOptionsToFileWatchConfiguration(options);
         var sleeper = new ThreadSleeper();
         var streamReader = new TailStreamReader(conf.FileName);
-        TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
+        var fileWatcher = new FileWatcher(streamReader, sleeper, conf);
+        fileWatcher.Start();
     }
 
     private static void SpitVersionInfoAndExit(TailOptions options)

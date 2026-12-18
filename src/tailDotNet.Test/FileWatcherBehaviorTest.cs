@@ -11,8 +11,7 @@ public class FileWatcherBehaviorTest
         var observer = new RecordingObserver();
         FileWatcher watcher = null;
         var sleepCount = 0;
-        var sleeper = new CallbackSleeper(_ =>
-        {
+        var sleeper = new CallbackSleeper(_ => {
             sleepCount++;
             if (sleepCount == 1)
                 File.AppendAllText(fileName, " added");
@@ -22,15 +21,13 @@ public class FileWatcherBehaviorTest
 
         try
         {
-            watcher = new FileWatcher(new TailStreamReader(fileName), sleeper)
+            watcher = new FileWatcher(new TailStreamReader(fileName), sleeper, new FileWatchConfiguration
             {
-                Configuration = new FileWatchConfiguration
-                {
-                    FileName = fileName,
-                    PollIntervalInMs = 25,
-                    Observer = observer
-                }
-            };
+                FileName = fileName,
+                PollIntervalInMs = 25,
+                Observer = observer
+            });
+
             watcher.Subscribe(observer);
 
             watcher.Start();

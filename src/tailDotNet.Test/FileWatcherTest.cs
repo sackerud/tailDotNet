@@ -6,13 +6,19 @@ public class FileWatcherTest
     [TestMethod]
     public void Constructor_should_throw_when_streamReader_is_null()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(null, new FakeSleeper()));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(null, new FakeSleeper(), new FileWatchConfiguration()));
     }
 
     [TestMethod]
     public void Constructor_should_throw_when_sleeper_is_null()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(new FakeStreamReader(), null));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(new FakeStreamReader(), null, new FileWatchConfiguration()));
+    }
+
+    [TestMethod]
+    public void Constructor_should_throw_when_configuration_is_null()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatcher(new FakeStreamReader(), new FakeSleeper(), null));
     }
 
     [TestMethod]
@@ -46,7 +52,7 @@ public class FileWatcherTest
     [TestMethod]
     public void Tail_should_not_be_considered_as_grown_when_exclusion_filter_matches_the_payload()
     {
-        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper());
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
         var watchConf = new FileWatchConfiguration
         {
             WatchFilter = new WatchFilter { ExclusionFilter = new Filter { SimpleFilter = "splunk" } }
@@ -59,7 +65,7 @@ public class FileWatcherTest
     [TestMethod]
     public void Tail_should_be_considered_as_grown_when_exclusion_filter_does_not_match_the_payload()
     {
-        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper());
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
         var watchConf = new FileWatchConfiguration
         {
             WatchFilter = new WatchFilter { ExclusionFilter = new Filter { SimpleFilter = "hello" } }
@@ -72,7 +78,7 @@ public class FileWatcherTest
     [TestMethod]
     public void Inclusion_filter_should_be_case_insensetive()
     {
-        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper());
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
         var watchConf = new FileWatchConfiguration
         {
             WatchFilter = new WatchFilter { InclusionFilter = new Filter { SimpleFilter = "hello" } }
@@ -85,7 +91,7 @@ public class FileWatcherTest
     [TestMethod]
     public void Exclusion_filter_should_be_case_insensetive()
     {
-        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper());
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
         var watchConf = new FileWatchConfiguration
         {
             WatchFilter = new WatchFilter { ExclusionFilter = new Filter { SimpleFilter = "hello" } }
@@ -120,7 +126,7 @@ public class FileWatcherTest
 
         public FakeFileWatcher()
         {
-            _observers = new List<IObserver<TailPayload>>();
+            _observers = [];
         }
 
         public IWatchConfiguration Configuration { get; set; }
@@ -149,7 +155,7 @@ public class FileWatcherTest
         {
             if (!_observers.Contains(observer))
                 _observers.Add(observer);
-            return new TailPayload();
+            return new System.Threading.CancellationTokenSource();
         }
     }
 }

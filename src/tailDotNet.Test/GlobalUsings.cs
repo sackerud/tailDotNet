@@ -6,4 +6,5 @@ global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using tailDotNet.Configuration;
 global using tailDotNet.Console;
 global using tailDotNet.Filtering;
+global using tailDotNet.Observers;
 global using tailDotNet.Watchers;

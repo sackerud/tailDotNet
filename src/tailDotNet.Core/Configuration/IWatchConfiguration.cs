@@ -8,7 +8,4 @@ public interface IWatchConfiguration
 
     WatchFilter WatchFilter { get; set; }
     bool HasWatchFilter { get; }
-
-    [Obsolete("Use Observer instead")]
-    TextWriter OutPut { get; set; }
 }

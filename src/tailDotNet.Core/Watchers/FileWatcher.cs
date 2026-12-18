@@ -1,31 +1,29 @@
-﻿namespace tailDotNet;
+﻿namespace tailDotNet.Watchers;
 
 public class FileWatcher : IWatcher, IObservable<TailPayload>
 {
     private readonly ISleeper _sleeper;
-    public IWatchConfiguration Configuration { get; set; }
-
-    private IStreamReader _reader;
-    private IStreamReader FileReader => _reader ?? (_reader = new TailStreamReader(((FileWatchConfiguration)Configuration).FileName));
-
+    private readonly IWatchConfiguration _configuration;
+    private readonly IStreamReader _streamReader;
     private long _lastMaxOffset;
 
     /// <summary>
     /// Internal constructor to enable adding the configuration after the instance has been created
     /// </summary>
-    internal FileWatcher(IStreamReader streamReader, ISleeper sleeper)
+    public FileWatcher(IStreamReader streamReader, ISleeper sleeper, IWatchConfiguration configuration)
     {
-        if (streamReader == null) throw new ArgumentNullException(nameof(streamReader));
-        if (sleeper == null) throw new ArgumentNullException(nameof(sleeper));
+        ArgumentNullException.ThrowIfNull(streamReader);
+        ArgumentNullException.ThrowIfNull(sleeper);
+        ArgumentNullException.ThrowIfNull(configuration);
 
         _sleeper = sleeper;
-        _reader = streamReader;
+        _streamReader = streamReader;
+        _configuration = configuration;
     }
 
-    public bool Paused { get; private set; }
-    public bool IsPaused => Paused;
-    public void Pause() { Paused = true; }
-    public void Resume() { Paused = false; }
+    public bool IsPaused { get; private set; }
+    public void Pause() { IsPaused = true; }
+    public void Resume() { IsPaused = false; }
 
     /// <summary>
     /// Starts tailing a file. If changes are detected in the tailed file, the
@@ -35,34 +33,24 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     /// </summary>
     public void Start()
     {
-        InternalStart();
-    }
+        IsPaused = false;
+        StartSubscriptionIfObserverExists(_configuration);
+        _lastMaxOffset = _streamReader.BaseStream.Length;
 
-    public void StartAsync()
-    {
-        InternalStart();
-    }
-
-    private void InternalStart()
-    {
-        Paused = false;
-        StartSubscriptionIfObserverExists(Configuration);
-        _lastMaxOffset = FileReader.BaseStream.Length;
-
-        while (!Paused)
+        while (!IsPaused)
         {
             var tailString = GetTail();
 
             if (tailString != string.Empty)
                 NotifyObserversThatTailHasGrown(tailString);
 
-            _sleeper.Sleep(Configuration.PollIntervalInMs);
+            _sleeper.Sleep(_configuration.PollIntervalInMs);
         }
     }
 
     private void NotifyObserversThatTailHasGrown(string tailString)
     {
-        if (TailHasGrownButShallObserversBeNotified(Configuration, tailString) == false) return;
+        if (TailHasGrownButShallObserversBeNotified(_configuration, tailString) == false) return;
 
         var payload = new TailPayload { TailString = tailString, TailEvent = FileEvent.TailGrown };
 
@@ -88,25 +76,25 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     private string GetTail()
     {
         //if the file size has not changed, idle
-        if (FileReader.BaseStream.Length == _lastMaxOffset) return string.Empty;
+        if (_streamReader.BaseStream.Length == _lastMaxOffset) return string.Empty;
 
         var stringBuffer = new StringBuilder();
 
         //seek to the last max offset
-        FileReader.BaseStream.Seek(_lastMaxOffset, SeekOrigin.Begin);
+        _streamReader.BaseStream.Seek(_lastMaxOffset, SeekOrigin.Begin);
 
         //read out of the file until the EOF
-        stringBuffer.Append(FileReader.ReadToEnd());
+        stringBuffer.Append(_streamReader.ReadToEnd());
 
         //update the last max offset
-        _lastMaxOffset = FileReader.BaseStream.Position;
+        _lastMaxOffset = _streamReader.BaseStream.Position;
 
         return stringBuffer.ToString();
     }
 
     /// <summary>
     /// If an observer exists in the configuration sent to this class, its
-    /// <see cref="IObservable{T}.Subscribe"/> method be calles.
+    /// <see cref="IObservable{T}.Subscribe"/> method is called.
     /// </summary>
     private void StartSubscriptionIfObserverExists(IWatchConfiguration conf)
     {
@@ -122,17 +110,31 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     {
         Pause();
 
-        if (_reader == null) return;
+        if (_streamReader == null) return;
 
-        _reader.Dispose();
+        _streamReader.Dispose();
         _observers.Clear();
     }
 
-    private readonly List<IObserver<TailPayload>> _observers = new List<IObserver<TailPayload>>();
+    private readonly List<IObserver<TailPayload>> _observers = [];
     public IDisposable Subscribe(IObserver<TailPayload> observer)
     {
         if (!_observers.Contains(observer))
             _observers.Add(observer);
-        return new TailPayload();
+        return new ObserverSubscription(_observers, observer);
+    }
+
+    private sealed class ObserverSubscription : IDisposable
+    {
+        private readonly List<IObserver<TailPayload>> _observers;
+        private readonly IObserver<TailPayload> _observer;
+
+        public ObserverSubscription(List<IObserver<TailPayload>> observers, IObserver<TailPayload> observer)
+        {
+            _observers = observers;
+            _observer = observer;
+        }
+
+        public void Dispose() => _observers.Remove(_observer);
     }
 }
