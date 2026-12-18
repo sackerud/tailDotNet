@@ -16,13 +16,13 @@ public class TailOptions
 
     public string GetUsage()
     {
-        return "Usage: tail [options] filename" + Environment.NewLine +
-               "  -e, --excludefilter <text>  Don't write lines containing this text" + Environment.NewLine +
-               "  -f, --follow               Output appended data as the file grows" + Environment.NewLine +
-               "  -i, --includefilter <text> Write only lines containing this text" + Environment.NewLine +
-               "  -n, --lines <number>       Output the last N lines (default: 10)" + Environment.NewLine +
-               "  -s, --sleep-interval <s>   Poll interval in seconds with -f (default: 1.0)" + Environment.NewLine +
-               "  -~, --version              Output version information and exit" + Environment.NewLine +
-               "  -h, --help                 Display this help screen";
+        return @$"Usage: tail [options] filename
+               -e, --excludefilter <text> Don't write lines containing this text
+               -f, --follow               Output appended data as the file grows
+               -i, --includefilter <text> Write only lines containing this text
+               -n, --lines <number>       Output the last N lines (default: 10)
+               -s, --sleep-interval <s>   Poll interval in seconds with -f (default: 1.0)
+               -~, --version              Output version information and exit
+               -h, --help                 Display this help screen";
     }
 }
