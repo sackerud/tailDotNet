@@ -3,7 +3,7 @@
 public class FileWatcher : IWatcher, IObservable<TailPayload>
 {
     private readonly ISleeper _sleeper;
-    public IWatchConfiguration Configuration { get; set; }
+    private readonly IWatchConfiguration _configuration;
 
     private readonly IStreamReader _streamReader;
 
@@ -12,13 +12,15 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     /// <summary>
     /// Internal constructor to enable adding the configuration after the instance has been created
     /// </summary>
-    public FileWatcher(IStreamReader streamReader, ISleeper sleeper)
+    public FileWatcher(IStreamReader streamReader, ISleeper sleeper, IWatchConfiguration configuration)
     {
-        if (streamReader == null) throw new ArgumentNullException(nameof(streamReader));
-        if (sleeper == null) throw new ArgumentNullException(nameof(sleeper));
+        ArgumentNullException.ThrowIfNull(streamReader);
+        ArgumentNullException.ThrowIfNull(sleeper);
+        ArgumentNullException.ThrowIfNull(configuration);
 
         _sleeper = sleeper;
         _streamReader = streamReader;
+        _configuration = configuration;
     }
 
     public bool Paused { get; private set; }
@@ -40,7 +42,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     private void InternalStart()
     {
         Paused = false;
-        StartSubscriptionIfObserverExists(Configuration);
+        StartSubscriptionIfObserverExists(_configuration);
         _lastMaxOffset = _streamReader.BaseStream.Length;
 
         while (!Paused)
@@ -50,13 +52,13 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
             if (tailString != string.Empty)
                 NotifyObserversThatTailHasGrown(tailString);
 
-            _sleeper.Sleep(Configuration.PollIntervalInMs);
+            _sleeper.Sleep(_configuration.PollIntervalInMs);
         }
     }
 
     private void NotifyObserversThatTailHasGrown(string tailString)
     {
-        if (TailHasGrownButShallObserversBeNotified(Configuration, tailString) == false) return;
+        if (TailHasGrownButShallObserversBeNotified(_configuration, tailString) == false) return;
 
         var payload = new TailPayload { TailString = tailString, TailEvent = FileEvent.TailGrown };
 

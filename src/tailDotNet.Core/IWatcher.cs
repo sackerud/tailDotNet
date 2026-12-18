@@ -2,7 +2,6 @@
 
 public interface IWatcher : IDisposable
 {
-    IWatchConfiguration Configuration { get; set; }
     bool IsPaused { get; }
     void Pause();
     void Resume();
