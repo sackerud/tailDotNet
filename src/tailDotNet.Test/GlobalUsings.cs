@@ -4,6 +4,8 @@ global using System.IO;
 global using System.Text;
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using tailDotNet.Configuration;
+global using tailDotNet.Configuration.ResourceLocators;
 global using tailDotNet.Console;
 global using tailDotNet.Filtering;
+global using tailDotNet.Observers;
 global using tailDotNet.Watchers;

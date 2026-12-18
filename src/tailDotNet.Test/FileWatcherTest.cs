@@ -120,7 +120,7 @@ public class FileWatcherTest
 
         public FakeFileWatcher()
         {
-            _observers = new List<IObserver<TailPayload>>();
+            _observers = [];
         }
 
         public IWatchConfiguration Configuration { get; set; }

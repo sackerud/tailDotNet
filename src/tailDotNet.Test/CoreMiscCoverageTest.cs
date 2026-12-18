@@ -12,7 +12,7 @@ public class CoreMiscCoverageTest
     [TestMethod]
     public void FileResourceLocator_stores_filename()
     {
-        var locator = new tailDotNet.Configuration.ResourceLocators.FileResourceLocator
+        var locator = new FileResourceLocator
         {
             Filename = "app.log"
         };
