@@ -70,7 +70,10 @@ public static class Program
         var conf = TailOptionsToFileWatchConfiguration(options);
         var sleeper = new ThreadSleeper();
         var streamReader = new TailStreamReader(conf.FileName);
-        TailWatcherProxy.StartWatcher(TailWatcherProxy.WatcherType.File, conf, streamReader, sleeper);
+        var fileWatcher = new FileWatcher(streamReader, sleeper);
+        fileWatcher.Configuration = conf;
+        fileWatcher.Start();
+        // TailWatcherProxy.StartWatcher(conf, streamReader, sleeper);
     }
 
     private static void SpitVersionInfoAndExit(TailOptions options)

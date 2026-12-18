@@ -13,7 +13,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     /// <summary>
     /// Internal constructor to enable adding the configuration after the instance has been created
     /// </summary>
-    internal FileWatcher(IStreamReader streamReader, ISleeper sleeper)
+    public FileWatcher(IStreamReader streamReader, ISleeper sleeper)
     {
         if (streamReader == null) throw new ArgumentNullException(nameof(streamReader));
         if (sleeper == null) throw new ArgumentNullException(nameof(sleeper));
@@ -101,7 +101,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
 
     /// <summary>
     /// If an observer exists in the configuration sent to this class, its
-    /// <see cref="IObservable{T}.Subscribe"/> method be calles.
+    /// <see cref="IObservable{T}.Subscribe"/> method is called.
     /// </summary>
     private void StartSubscriptionIfObserverExists(IWatchConfiguration conf)
     {
