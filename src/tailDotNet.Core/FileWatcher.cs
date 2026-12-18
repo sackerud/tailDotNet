@@ -38,11 +38,6 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
         InternalStart();
     }
 
-    public void StartAsync()
-    {
-        InternalStart();
-    }
-
     private void InternalStart()
     {
         Paused = false;
