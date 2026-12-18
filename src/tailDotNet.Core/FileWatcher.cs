@@ -5,8 +5,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     private readonly ISleeper _sleeper;
     public IWatchConfiguration Configuration { get; set; }
 
-    private IStreamReader _reader;
-    private IStreamReader FileReader => _reader ?? (_reader = new TailStreamReader(((FileWatchConfiguration)Configuration).FileName));
+    private readonly IStreamReader _streamReader;
 
     private long _lastMaxOffset;
 
@@ -19,7 +18,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
         if (sleeper == null) throw new ArgumentNullException(nameof(sleeper));
 
         _sleeper = sleeper;
-        _reader = streamReader;
+        _streamReader = streamReader;
     }
 
     public bool Paused { get; private set; }
@@ -42,7 +41,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     {
         Paused = false;
         StartSubscriptionIfObserverExists(Configuration);
-        _lastMaxOffset = FileReader.BaseStream.Length;
+        _lastMaxOffset = _streamReader.BaseStream.Length;
 
         while (!Paused)
         {
@@ -83,18 +82,18 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     private string GetTail()
     {
         //if the file size has not changed, idle
-        if (FileReader.BaseStream.Length == _lastMaxOffset) return string.Empty;
+        if (_streamReader.BaseStream.Length == _lastMaxOffset) return string.Empty;
 
         var stringBuffer = new StringBuilder();
 
         //seek to the last max offset
-        FileReader.BaseStream.Seek(_lastMaxOffset, SeekOrigin.Begin);
+        _streamReader.BaseStream.Seek(_lastMaxOffset, SeekOrigin.Begin);
 
         //read out of the file until the EOF
-        stringBuffer.Append(FileReader.ReadToEnd());
+        stringBuffer.Append(_streamReader.ReadToEnd());
 
         //update the last max offset
-        _lastMaxOffset = FileReader.BaseStream.Position;
+        _lastMaxOffset = _streamReader.BaseStream.Position;
 
         return stringBuffer.ToString();
     }
@@ -117,13 +116,13 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     {
         Pause();
 
-        if (_reader == null) return;
+        if (_streamReader == null) return;
 
-        _reader.Dispose();
+        _streamReader.Dispose();
         _observers.Clear();
     }
 
-    private readonly List<IObserver<TailPayload>> _observers = new List<IObserver<TailPayload>>();
+    private readonly List<IObserver<TailPayload>> _observers = [];
     public IDisposable Subscribe(IObserver<TailPayload> observer)
     {
         if (!_observers.Contains(observer))

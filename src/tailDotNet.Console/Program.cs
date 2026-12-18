@@ -2,7 +2,7 @@
 
 public static class Program
 {
-    internal static TailOptions Options = new TailOptions();
+    internal static TailOptions Options = new();
     internal static IEnvironment CurrentEnvironment { get; set; } = new RealEnvironment();
 
     public static void Main(string[] args)
@@ -73,7 +73,6 @@ public static class Program
         var fileWatcher = new FileWatcher(streamReader, sleeper);
         fileWatcher.Configuration = conf;
         fileWatcher.Start();
-        // TailWatcherProxy.StartWatcher(conf, streamReader, sleeper);
     }
 
     private static void SpitVersionInfoAndExit(TailOptions options)

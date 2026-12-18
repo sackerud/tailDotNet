@@ -63,14 +63,6 @@ public class TailWatcherPoolTest
         Assert.AreEqual(1, second.DisposeCount);
     }
 
-    private static FileWatcher CreateFileWatcher(string fileName)
-    {
-        return new FileWatcher(new FakeStreamReader(), new FakeSleeper())
-        {
-            Configuration = new FileWatchConfiguration { FileName = fileName }
-        };
-    }
-
     private sealed class FakeWatcher : IWatcher
     {
         public IWatchConfiguration Configuration { get; set; }
