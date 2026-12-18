@@ -1,4 +1,4 @@
-﻿namespace tailDotNet;
+﻿namespace tailDotNet.Watchers;
 
 public class FileWatcher : IWatcher, IObservable<TailPayload>
 {
