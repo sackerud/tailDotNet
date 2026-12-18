@@ -21,7 +21,7 @@ public class CoreMiscCoverageTest
     }
 
     [TestMethod]
-    public void TailPayload_stores_values_and_can_be_disposed()
+    public void TailPayload_stores_values()
     {
         var payload = new TailPayload
         {
@@ -31,7 +31,6 @@ public class CoreMiscCoverageTest
 
         Assert.AreEqual("new content", payload.TailString);
         Assert.AreEqual(FileEvent.TailGrown, payload.TailEvent);
-        payload.Dispose();
     }
 
     [TestMethod]

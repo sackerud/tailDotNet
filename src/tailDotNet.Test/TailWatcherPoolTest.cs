@@ -97,6 +97,6 @@ public class TailWatcherPoolTest
         public void Resume() => IsPaused = false;
         public void Start() { }
         public void Dispose() => DisposeCount++;
-        public IDisposable Subscribe(IObserver<TailPayload> observer) => new TailPayload();
+        public IDisposable Subscribe(IObserver<TailPayload> observer) => new System.Threading.CancellationTokenSource();
     }
 }

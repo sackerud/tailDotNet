@@ -128,6 +128,20 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     {
         if (!_observers.Contains(observer))
             _observers.Add(observer);
-        return new TailPayload();
+        return new ObserverSubscription(_observers, observer);
+    }
+
+    private sealed class ObserverSubscription : IDisposable
+    {
+        private readonly List<IObserver<TailPayload>> _observers;
+        private readonly IObserver<TailPayload> _observer;
+
+        public ObserverSubscription(List<IObserver<TailPayload>> observers, IObserver<TailPayload> observer)
+        {
+            _observers = observers;
+            _observer = observer;
+        }
+
+        public void Dispose() => _observers.Remove(_observer);
     }
 }

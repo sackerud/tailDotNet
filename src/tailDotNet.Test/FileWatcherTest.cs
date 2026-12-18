@@ -149,7 +149,7 @@ public class FileWatcherTest
         {
             if (!_observers.Contains(observer))
                 _observers.Add(observer);
-            return new TailPayload();
+            return new System.Threading.CancellationTokenSource();
         }
     }
 }
