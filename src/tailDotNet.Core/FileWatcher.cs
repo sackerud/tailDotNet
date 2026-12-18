@@ -4,9 +4,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
 {
     private readonly ISleeper _sleeper;
     private readonly IWatchConfiguration _configuration;
-
     private readonly IStreamReader _streamReader;
-
     private long _lastMaxOffset;
 
     /// <summary>
@@ -23,10 +21,9 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
         _configuration = configuration;
     }
 
-    public bool Paused { get; private set; }
-    public bool IsPaused => Paused;
-    public void Pause() { Paused = true; }
-    public void Resume() { Paused = false; }
+    public bool IsPaused { get; private set; }
+    public void Pause() { IsPaused = true; }
+    public void Resume() { IsPaused = false; }
 
     /// <summary>
     /// Starts tailing a file. If changes are detected in the tailed file, the
@@ -36,16 +33,11 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     /// </summary>
     public void Start()
     {
-        InternalStart();
-    }
-
-    private void InternalStart()
-    {
-        Paused = false;
+        IsPaused = false;
         StartSubscriptionIfObserverExists(_configuration);
         _lastMaxOffset = _streamReader.BaseStream.Length;
 
-        while (!Paused)
+        while (!IsPaused)
         {
             var tailString = GetTail();
 
