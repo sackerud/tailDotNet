@@ -18,22 +18,6 @@ public class TailWatcherPoolTest
     }
 
     [TestMethod]
-    public void GetFileWatcherByFileName_returns_matching_file_watchers_only()
-    {
-        var pool = new TailWatcherPool();
-        var matching = CreateFileWatcher("app.log");
-        var other = CreateFileWatcher("other.log");
-        pool.Add(new FakeWatcher());
-        pool.Add(matching);
-        pool.Add(other);
-
-        var results = pool.GetFileWatcherByFileName("app.log");
-
-        Assert.AreEqual(1, results.Count);
-        Assert.AreSame(matching, results[0]);
-    }
-
-    [TestMethod]
     public void Remove_removes_the_supplied_watcher_instance()
     {
         var pool = new TailWatcherPool();

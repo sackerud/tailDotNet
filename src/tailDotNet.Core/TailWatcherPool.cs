@@ -28,25 +28,6 @@ internal class TailWatcherPool
         return watcher == null ? null : watcher.Watcher;
     }
 
-    /// <summary>
-    /// Returns a list of file watchers by filename.
-    /// </summary>
-    public IList<FileWatcher> GetFileWatcherByFileName(string filename)
-    {
-        var watcherList = new List<FileWatcher>();
-
-        foreach (var watcherPoolObject in WatcherPool)
-        {
-            if (!(watcherPoolObject.Watcher is FileWatcher)) continue;
-
-            var fileWatcher = (FileWatcher)watcherPoolObject.Watcher;
-            if (((FileWatchConfiguration)fileWatcher.Configuration).FileName == filename)
-                watcherList.Add(fileWatcher);
-        }
-
-        return watcherList;
-    }
-
     public void Remove(IWatcher watcher)
     {
         var watcherPoolObject = WatcherPool.SingleOrDefault(w => ReferenceEquals(w.Watcher, watcher));
