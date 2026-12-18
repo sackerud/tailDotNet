@@ -1,6 +1,6 @@
 ﻿namespace tailDotNet.Configuration.ResourceLocators;
 
-public class FileResourceLocator : IResourceLocator
+public class FileResourceLocator
 {
     public string Filename { get; set; }
 }
