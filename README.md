@@ -46,7 +46,7 @@ The release version is defined once in `Directory.Build.props` and is used for t
 2. From the repository root, publish the self-contained Windows executable and prepare the Chocolatey package and WinGet manifests:
 
    ```powershell
-   .\tailDotNet.Console\publish-windows.ps1
+   .\src\tailDotNet.Console\publish-windows.ps1
    .\prepare-release.ps1
    ```
 
