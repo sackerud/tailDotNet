@@ -5,6 +5,8 @@ global using System.Linq;
 global using System.Text;
 global using tailDotNet.Configuration;
 global using tailDotNet.Filtering;
+global using tailDotNet.Readers;
+global using tailDotNet.Sleeping;
 
 using System.Runtime.CompilerServices;
 

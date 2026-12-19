@@ -1,10 +1,14 @@
 ﻿global using System;
 global using System.Collections.Generic;
+global using System.Diagnostics;
 global using System.IO;
 global using System.Text;
+global using System.Threading.Tasks;
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using tailDotNet.Configuration;
 global using tailDotNet.Console;
 global using tailDotNet.Filtering;
 global using tailDotNet.Observers;
+global using tailDotNet.Readers;
+global using tailDotNet.Sleeping;
 global using tailDotNet.Watchers;

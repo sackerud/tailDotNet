@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using System.Threading.Tasks;
-
 namespace tailDotNet.Test;
 
 [TestClass]
@@ -25,8 +22,7 @@ public class ProgramFollowTest
         process.StartInfo.ArgumentList.Add("-s");
         process.StartInfo.ArgumentList.Add("1");
         process.StartInfo.ArgumentList.Add(fileName);
-        process.OutputDataReceived += (_, eventArgs) =>
-        {
+        process.OutputDataReceived += (_, eventArgs) => {
             if (eventArgs.Data == "existing line") initialLine.TrySetResult(eventArgs.Data);
             if (eventArgs.Data == "followed line") followedLine.TrySetResult(eventArgs.Data);
         };

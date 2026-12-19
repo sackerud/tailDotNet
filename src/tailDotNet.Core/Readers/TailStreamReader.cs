@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Watchers;
+﻿namespace tailDotNet.Readers;
 
 public class TailStreamReader : IStreamReader
 {
