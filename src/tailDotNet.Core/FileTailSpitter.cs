@@ -1,4 +1,4 @@
-﻿namespace tailDotNet;
+﻿namespace tailDotNet.Core;
 
 public class FileTailSpitter
 {

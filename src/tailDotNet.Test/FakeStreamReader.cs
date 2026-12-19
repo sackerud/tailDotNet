@@ -1,4 +1,6 @@
-﻿namespace tailDotNet.Test;
+﻿using tailDotNet.Core.Readers;
+
+namespace tailDotNet.Test;
 
 public class FakeStreamReader : IStreamReader
 {

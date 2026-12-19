@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Readers;
+﻿namespace tailDotNet.Core.Readers;
 
 public interface IStreamReader
 {

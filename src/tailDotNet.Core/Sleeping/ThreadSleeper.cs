@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Sleeping;
+﻿namespace tailDotNet.Core.Sleeping;
 
 public class ThreadSleeper : ISleeper
 {

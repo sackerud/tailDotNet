@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <RootNamespace>tailDotNet</RootNamespace>
-    <AssemblyName>tailDotNet</AssemblyName>
-    <AssemblyTitle>tailDotNet</AssemblyTitle>
-    <Product>tailDotNet</Product>
+    <RootNamespace>tailDotNet.Core</RootNamespace>
+    <AssemblyName>tailDotNet.Core</AssemblyName>
+    <AssemblyTitle>tailDotNet.Core</AssemblyTitle>
+    <Product>tailDotNet.Core</Product>
   </PropertyGroup>
 </Project>
