@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Test;
+﻿namespace tailDotNet.Test.tailDotNet.Console;
 
 [TestClass]
 public class CommandLineOptionsParserTest

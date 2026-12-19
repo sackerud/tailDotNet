@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Filtering;
+﻿namespace tailDotNet.Core.Filtering;
 
 public class WatchFilter
 {

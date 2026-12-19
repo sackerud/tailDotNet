@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Watchers;
+﻿namespace tailDotNet.Core.Readers;
 
 public interface IWatcher : IDisposable
 {

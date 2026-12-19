@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Watchers;
+﻿namespace tailDotNet.Core.Sleeping;
 
 public interface ISleeper
 {
