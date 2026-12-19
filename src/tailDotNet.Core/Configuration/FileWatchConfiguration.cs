@@ -1,6 +1,6 @@
 ﻿namespace tailDotNet.Core.Configuration;
 
-public class FileWatchConfiguration : IWatchConfiguration
+public class FileWatchConfiguration
 {
     /// <summary>
     /// Poll interval in milliseconds. Default is 100ms.

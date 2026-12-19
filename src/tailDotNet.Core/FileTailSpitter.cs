@@ -13,18 +13,22 @@ public class FileTailSpitter
     {
         if (conf.NumberOfLinesToOutputWhenWatchingStarts < 1) return;
 
-        var lineNumberToStartTailingFrom = File.ReadLines(conf.FileName).Count() -
-                                           conf.NumberOfLinesToOutputWhenWatchingStarts;
+        var lineCount = 0;
+        while (streamReader.ReadLine() != null)
+        {
+            lineCount++;
+        }
+
+        var lineNumberToStartTailingFrom = lineCount - conf.NumberOfLinesToOutputWhenWatchingStarts;
+
+        streamReader.BaseStream.Seek(0, SeekOrigin.Begin);
+        streamReader.DiscardBufferedData();
 
         if (lineNumberToStartTailingFrom <= 0) return;
 
-        var index = 1;
-
-        while (streamReader.ReadLine() != null)
+        for (var index = 0; index < lineNumberToStartTailingFrom; index++)
         {
-            if (lineNumberToStartTailingFrom == index) break;
-
-            index++;
+            if (streamReader.ReadLine() == null) break;
         }
     }
 }
