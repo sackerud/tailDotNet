@@ -5,7 +5,7 @@ Build status: [![.NET](https://github.com/sackerud/tailDotNet/actions/workflows/
 
 An implementation of the UNIX tail command in .Net.
 
-# Usage
+# Installation
 
 If you just want to try it out I recommend installing tailDotNet using Chocolatey: https://chocolatey.org/packages/taildotnet.
 Simply open a command prompt with administrative privileges and type:
@@ -17,6 +17,8 @@ After the WinGet package is accepted, it can also be installed with:
 ```
 winget install --id Sackerud.tailDotNet --exact
 ```
+
+# Usage
 
 Start tailing a file by typing `tail -f someFileName.log` in a command prompt.
 
