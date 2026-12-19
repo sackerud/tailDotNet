@@ -6,3 +6,7 @@ global using tailDotNet.Configuration;
 global using tailDotNet.Filtering;
 global using tailDotNet.Observers;
 global using tailDotNet.Watchers;
+
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("tailDotNet.Test")]
