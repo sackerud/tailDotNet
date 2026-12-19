@@ -28,6 +28,10 @@ You can also exclude stuff from the tail output by using the excludefilter. Like
 
 `tail -f someFileName.log --excludefilter aCommonErrorMessageThatOccursAllTheTimeButYouDontBotherToFix`
 
+Use `-ir <regex>` to include lines matching a regular expression, or `-er <regex>` to exclude matching lines. Regex matching is case-insensitive:
+
+`tail -f someFileName.log -ir "error\s+\d+"`
+
 ## Build 🛠️
 
 The solution targets .NET 11. Build it with `dotnet build` and run the test suite with `dotnet test`.

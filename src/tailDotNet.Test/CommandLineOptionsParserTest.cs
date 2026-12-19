@@ -25,6 +25,32 @@ public class CommandLineOptionsParserTest
     }
 
     [TestMethod]
+    public void Regex_filters_should_be_parsed_from_short_options()
+    {
+        var parsed = CommandLineOptionsParser.TryParse(
+            ["-ir", "error\\d+", "app.log"],
+            out var options,
+            out var showHelp,
+            out var error);
+
+        Assert.IsTrue(parsed, error);
+        Assert.IsFalse(showHelp);
+        Assert.AreEqual("error\\d+", options.InclusionRegExFilter);
+        Assert.IsNull(options.ExclusionRegExFilter);
+
+        parsed = CommandLineOptionsParser.TryParse(
+            ["-er=debug.*", "app.log"],
+            out options,
+            out showHelp,
+            out error);
+
+        Assert.IsTrue(parsed, error);
+        Assert.IsFalse(showHelp);
+        Assert.AreEqual("debug.*", options.ExclusionRegExFilter);
+        Assert.IsNull(options.InclusionRegExFilter);
+    }
+
+    [TestMethod]
     public void Number_of_lines_to_should_default_to_10_if_not_specified()
     {
         var parsed = CommandLineOptionsParser.TryParse(
@@ -75,8 +101,15 @@ public class CommandLineOptionsParserTest
             "-e", "Exclude this",
             "-i", "Include this"
         };
-
         Assert.ThrowsExactly<NotSupportedException>(() => CommandLineOptionsParser.TryParse(
             args, out _, out _, out _));
+
+        var regexArgs = new[]
+        {
+            "-er", "Exclude this",
+            "-i", "Include this"
+        };
+        Assert.ThrowsExactly<NotSupportedException>(() => CommandLineOptionsParser.TryParse(
+            regexArgs, out _, out _, out _));
     }
 }

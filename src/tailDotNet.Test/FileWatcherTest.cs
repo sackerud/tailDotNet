@@ -101,6 +101,34 @@ public class FileWatcherTest
         Assert.IsFalse(actual);
     }
 
+    [TestMethod]
+    public void Regex_inclusion_filter_should_match_case_insensitively()
+    {
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
+        var watchConf = new FileWatchConfiguration
+        {
+            WatchFilter = new WatchFilter { InclusionFilter = new Filter { RegExFilter = @"error\s+\d+" } }
+        };
+
+        var actual = target.TailHasGrownButShallObserversBeNotified(watchConf, "ERROR 42");
+
+        Assert.IsTrue(actual);
+    }
+
+    [TestMethod]
+    public void Regex_exclusion_filter_should_reject_matching_payloads_case_insensitively()
+    {
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
+        var watchConf = new FileWatchConfiguration
+        {
+            WatchFilter = new WatchFilter { ExclusionFilter = new Filter { RegExFilter = @"debug\s+\d+" } }
+        };
+
+        var actual = target.TailHasGrownButShallObserversBeNotified(watchConf, "DEBUG 42");
+
+        Assert.IsFalse(actual);
+    }
+
     internal class FileWatchObserver : IObserver<TailPayload>
     {
         private StringBuilder StringBuilder { get; } = new StringBuilder();

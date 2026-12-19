@@ -50,7 +50,11 @@ internal static class CommandLineOptionsParser
             }
 
             var shortOption = argument.Substring(1, 1);
-            if (argument.Length > 2 && separator < 0)
+            if (argument == "-ir" || argument == "-er")
+            {
+                option = argument;
+            }
+            else if (argument.Length > 2 && separator < 0)
             {
                 inlineValue = argument.Substring(2);
                 option = "-" + shortOption;
@@ -63,8 +67,11 @@ internal static class CommandLineOptionsParser
             if (!TryParseShortOption(option, inlineValue, args, ref index, options, out error)) return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(options.ExclusionFilter)
-            && !string.IsNullOrWhiteSpace(options.InclusionFilter))
+        var hasExclusionFilter = !string.IsNullOrWhiteSpace(options.ExclusionFilter)
+            || !string.IsNullOrWhiteSpace(options.ExclusionRegExFilter);
+        var hasInclusionFilter = !string.IsNullOrWhiteSpace(options.InclusionFilter)
+            || !string.IsNullOrWhiteSpace(options.InclusionRegExFilter);
+        if (hasExclusionFilter && hasInclusionFilter)
         {
             throw new NotSupportedException("Exclusion filter and inclusion filter are mutually exclusive");
         }
@@ -137,9 +144,17 @@ internal static class CommandLineOptionsParser
                 if (!TryReadValue(option, inlineValue, args, ref index, out var exclusionFilter, out error)) return false;
                 options.ExclusionFilter = exclusionFilter;
                 return true;
+            case "-er":
+                if (!TryReadValue(option, inlineValue, args, ref index, out var exclusionRegExFilter, out error)) return false;
+                options.ExclusionRegExFilter = exclusionRegExFilter;
+                return true;
             case "-i":
                 if (!TryReadValue(option, inlineValue, args, ref index, out var inclusionFilter, out error)) return false;
                 options.InclusionFilter = inclusionFilter;
+                return true;
+            case "-ir":
+                if (!TryReadValue(option, inlineValue, args, ref index, out var inclusionRegExFilter, out error)) return false;
+                options.InclusionRegExFilter = inclusionRegExFilter;
                 return true;
             case "-n":
                 if (!TryReadValue(option, inlineValue, args, ref index, out var lines, out error)) return false;
