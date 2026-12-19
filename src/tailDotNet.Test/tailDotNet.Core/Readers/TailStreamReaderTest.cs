@@ -1,4 +1,4 @@
-namespace tailDotNet.Test;
+namespace tailDotNet.Test.tailDotNet.Core.Readers;
 
 [TestClass]
 public class TailStreamReaderTest

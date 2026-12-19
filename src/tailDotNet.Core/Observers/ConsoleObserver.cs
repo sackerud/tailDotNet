@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Observers;
+﻿namespace tailDotNet.Core.Observers;
 
 /// <summary>
 /// Simple observer that outputs changes to the console.

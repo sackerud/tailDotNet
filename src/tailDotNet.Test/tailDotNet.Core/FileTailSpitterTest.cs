@@ -1,4 +1,4 @@
-namespace tailDotNet.Test;
+namespace tailDotNet.Test.tailDotNet.Core;
 
 [TestClass]
 public class FileTailSpitterTest

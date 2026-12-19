@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Configuration;
+﻿namespace tailDotNet.Core.Configuration;
 
 public interface IWatchConfiguration
 {

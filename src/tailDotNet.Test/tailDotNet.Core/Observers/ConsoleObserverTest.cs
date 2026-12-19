@@ -1,4 +1,4 @@
-namespace tailDotNet.Test;
+namespace tailDotNet.Test.tailDotNet.Core.Observers;
 
 [TestClass]
 public class ConsoleObserverTest

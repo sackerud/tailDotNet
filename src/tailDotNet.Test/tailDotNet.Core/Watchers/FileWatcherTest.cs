@@ -1,4 +1,4 @@
-﻿namespace tailDotNet.Test;
+﻿namespace tailDotNet.Test.tailDotNet.Core.Watchers;
 
 [TestClass]
 public class FileWatcherTest
