@@ -11,8 +11,6 @@ public class FileWatchConfiguration : IWatchConfiguration
 
     public string FileName { get; set; }
 
-    public bool Follow { get; set; }
-
     public WatchFilter WatchFilter { get; set; }
 
     public int NumberOfLinesToOutputWhenWatchingStarts { get; set; }
