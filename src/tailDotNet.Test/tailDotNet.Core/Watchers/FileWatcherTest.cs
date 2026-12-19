@@ -116,6 +116,33 @@ public class FileWatcherTest
     }
 
     [TestMethod]
+    public void Regex_inclusion_filter_should_match_structured_server_error_logs_only()
+    {
+        var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
+        var watchConf = new FileWatchConfiguration
+        {
+            WatchFilter = new WatchFilter
+            {
+                InclusionFilter = new Filter
+                {
+                    RegExFilter = @"^\[(ERROR|FATAL)\]\s+\d{4}-\d{2}-\d{2}\s+request=[a-f0-9]{8}\s+status=5\d{2}$"
+                }
+            }
+        };
+
+        Assert.IsTrue(target.TailHasGrownButShallObserversBeNotified(
+            watchConf, "[error] 2026-12-19 request=ab12cd34 status=503"));
+        Assert.IsTrue(target.TailHasGrownButShallObserversBeNotified(
+            watchConf, "[FATAL] 2026-12-19 request=00ff1234 status=500"));
+        Assert.IsFalse(target.TailHasGrownButShallObserversBeNotified(
+            watchConf, "[INFO] 2026-12-19 request=ab12cd34 status=503"));
+        Assert.IsFalse(target.TailHasGrownButShallObserversBeNotified(
+            watchConf, "[ERROR] 2026-12-19 request=ab12cd34 status=404"));
+        Assert.IsFalse(target.TailHasGrownButShallObserversBeNotified(
+            watchConf, "prefix [ERROR] 2026-12-19 request=ab12cd34 status=503"));
+    }
+
+    [TestMethod]
     public void Regex_exclusion_filter_should_reject_matching_payloads_case_insensitively()
     {
         var target = new FileWatcher(new FakeStreamReader(), new FakeSleeper(), new FileWatchConfiguration());
