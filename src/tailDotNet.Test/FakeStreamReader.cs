@@ -1,8 +1,6 @@
-﻿using tailDotNet.Core.Readers;
+﻿namespace tailDotNet.Test;
 
-namespace tailDotNet.Test;
-
-public class FakeStreamReader : IStreamReader
+internal class FakeStreamReader : IStreamReader
 {
     private long _length;
     public string ReadToEnd()
