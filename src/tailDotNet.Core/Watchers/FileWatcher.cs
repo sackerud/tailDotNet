@@ -65,12 +65,23 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
         if (conf.HasWatchFilter == false) return true;
 
         if (conf.WatchFilter.InclusionFilter != null)
-            return tailString.ToLower().Contains(conf.WatchFilter.InclusionFilter.SimpleFilter.ToLower());
+            return FilterMatches(conf.WatchFilter.InclusionFilter, tailString);
 
         if (conf.WatchFilter.ExclusionFilter != null)
-            return !tailString.ToLower().Contains(conf.WatchFilter.ExclusionFilter.SimpleFilter.ToLower());
+            return !FilterMatches(conf.WatchFilter.ExclusionFilter, tailString);
 
         return true;
+    }
+
+    private static bool FilterMatches(Filter filter, string tailString)
+    {
+        var simpleFilterMatches = filter.SimpleFilter != null
+            && tailString.ToLower().Contains(filter.SimpleFilter.ToLower());
+
+        var regExFilterMatches = filter.RegExFilter != null
+            && Regex.IsMatch(tailString, filter.RegExFilter, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        return simpleFilterMatches || regExFilterMatches;
     }
 
     private string GetTail()

@@ -33,7 +33,7 @@ public class VersionArgumentTest
     }
 
     [TestMethod]
-    public void Version_number_should_be_1_0_1()
+    public void Version_number_should_be_1_1_0()
     {
         var originalEnvironment = Program.CurrentEnvironment;
         var originalOutput = System.Console.Out;
@@ -52,6 +52,6 @@ public class VersionArgumentTest
             Program.CurrentEnvironment = originalEnvironment;
         }
 
-        Assert.AreEqual($"tailDotNet.Console 1.0.1.0{Environment.NewLine}", output.ToString());
+        Assert.AreEqual($"tailDotNet.Console 1.1.0.0{Environment.NewLine}", output.ToString());
     }
 }

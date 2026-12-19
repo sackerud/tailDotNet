@@ -1,6 +1,6 @@
 ﻿namespace tailDotNet.Test;
 
-public class FakeSleeper : ISleeper
+internal class FakeSleeper : ISleeper
 {
     public void Sleep(int ms) { }
 }

@@ -106,24 +106,28 @@ public static class Program
             NumberOfLinesToOutputWhenWatchingStarts = options.Lines
         };
 
-        if (!string.IsNullOrWhiteSpace(options.InclusionFilter))
+        if (!string.IsNullOrWhiteSpace(options.InclusionFilter)
+            || !string.IsNullOrWhiteSpace(options.InclusionRegExFilter))
         {
             conf.WatchFilter = new WatchFilter
             {
                 InclusionFilter = new Filter
                 {
-                    SimpleFilter = options.InclusionFilter
+                    SimpleFilter = options.InclusionFilter,
+                    RegExFilter = options.InclusionRegExFilter
                 }
             };
         }
 
-        if (!string.IsNullOrWhiteSpace(options.ExclusionFilter))
+        if (!string.IsNullOrWhiteSpace(options.ExclusionFilter)
+            || !string.IsNullOrWhiteSpace(options.ExclusionRegExFilter))
         {
             conf.WatchFilter = new WatchFilter
             {
                 ExclusionFilter = new Filter
                 {
-                    SimpleFilter = options.ExclusionFilter
+                    SimpleFilter = options.ExclusionFilter,
+                    RegExFilter = options.ExclusionRegExFilter
                 }
             };
         }

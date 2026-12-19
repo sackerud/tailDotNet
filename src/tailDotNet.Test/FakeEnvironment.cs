@@ -1,6 +1,6 @@
 ﻿namespace tailDotNet.Test;
 
-public class FakeEnvironment : IEnvironment
+internal class FakeEnvironment : IEnvironment
 {
     public int LastExitCode { get; private set; }
 

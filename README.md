@@ -5,7 +5,7 @@ Build status: [![.NET](https://github.com/sackerud/tailDotNet/actions/workflows/
 
 An implementation of the UNIX tail command in .Net.
 
-# Usage
+# Installation
 
 If you just want to try it out I recommend installing tailDotNet using Chocolatey: https://chocolatey.org/packages/taildotnet.
 Simply open a command prompt with administrative privileges and type:
@@ -18,6 +18,8 @@ After the WinGet package is accepted, it can also be installed with:
 winget install --id Sackerud.tailDotNet --exact
 ```
 
+# Usage
+
 Start tailing a file by typing `tail -f someFileName.log` in a command prompt.
 
 Only interested of changes that contains "error"? Use the includefilter parameter:
@@ -27,6 +29,10 @@ Only interested of changes that contains "error"? Use the includefilter paramete
 You can also exclude stuff from the tail output by using the excludefilter. Like so:
 
 `tail -f someFileName.log --excludefilter aCommonErrorMessageThatOccursAllTheTimeButYouDontBotherToFix`
+
+Use `-ir <regex>` to include lines matching a regular expression, or `-er <regex>` to exclude matching lines. Regex matching is case-insensitive:
+
+`tail -f someFileName.log -ir "error\s+\d+"`
 
 ## Build 🛠️
 
@@ -40,7 +46,7 @@ The release version is defined once in `Directory.Build.props` and is used for t
 2. From the repository root, publish the self-contained Windows executable and prepare the Chocolatey package and WinGet manifests:
 
    ```powershell
-   .\tailDotNet.Console\publish-windows.ps1
+   .\src\tailDotNet.Console\publish-windows.ps1
    .\prepare-release.ps1
    ```
 
