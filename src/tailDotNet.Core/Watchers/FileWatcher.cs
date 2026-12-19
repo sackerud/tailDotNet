@@ -3,14 +3,14 @@
 public class FileWatcher : IWatcher, IObservable<TailPayload>
 {
     private readonly ISleeper _sleeper;
-    private readonly IWatchConfiguration _configuration;
+    private readonly FileWatchConfiguration _configuration;
     private readonly IStreamReader _streamReader;
     private long _lastMaxOffset;
 
     /// <summary>
     /// Internal constructor to enable adding the configuration after the instance has been created
     /// </summary>
-    public FileWatcher(IStreamReader streamReader, ISleeper sleeper, IWatchConfiguration configuration)
+    public FileWatcher(IStreamReader streamReader, ISleeper sleeper, FileWatchConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(streamReader);
         ArgumentNullException.ThrowIfNull(sleeper);
@@ -60,7 +60,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
         }
     }
 
-    internal bool TailHasGrownButShallObserversBeNotified(IWatchConfiguration conf, string tailString)
+    internal bool TailHasGrownButShallObserversBeNotified(FileWatchConfiguration conf, string tailString)
     {
         if (conf.HasWatchFilter == false) return true;
 
@@ -107,7 +107,7 @@ public class FileWatcher : IWatcher, IObservable<TailPayload>
     /// If an observer exists in the configuration sent to this class, its
     /// <see cref="IObservable{T}.Subscribe"/> method is called.
     /// </summary>
-    private void StartSubscriptionIfObserverExists(IWatchConfiguration conf)
+    private void StartSubscriptionIfObserverExists(FileWatchConfiguration conf)
     {
         if (conf?.Observer == null) return;
 
