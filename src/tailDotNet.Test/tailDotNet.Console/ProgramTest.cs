@@ -5,6 +5,29 @@ namespace tailDotNet.Test.tailDotNet.Console;
 public class ProgramTest
 {
     [TestMethod]
+    public void Cancel_key_press_resets_the_console_foreground_color()
+    {
+        var originalColor = System.Console.ForegroundColor;
+        var cancelHandler = typeof(Program).GetMethod(
+            "ConsoleOnCancelKeyPress",
+            BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.IsNotNull(cancelHandler);
+
+        try
+        {
+            System.Console.ForegroundColor = originalColor == ConsoleColor.Red ? ConsoleColor.Blue : ConsoleColor.Red;
+
+            cancelHandler.Invoke(null, [null, null]);
+
+            Assert.AreEqual(originalColor, System.Console.ForegroundColor);
+        }
+        finally
+        {
+            System.Console.ResetColor();
+        }
+    }
+
+    [TestMethod]
     public void Main_writes_the_requested_trailing_lines_from_the_named_file()
     {
         var fileName = Path.Combine(Path.GetTempPath(), $"tailDotNet-{Guid.NewGuid():N}.log");
