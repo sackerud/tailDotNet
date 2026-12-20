@@ -11,7 +11,8 @@ on:
 
 jobs:
   build:
-
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     steps:
@@ -63,3 +64,73 @@ jobs:
         name: code-coverage
         path: "**/TestResults/**/coverage.cobertura.xml"
         if-no-files-found: warn
+    - name: Generate coverage badge
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      shell: bash
+      run: |
+        report=$(find . -path '*/TestResults/*/coverage.cobertura.xml' -print -quit)
+        if [ -z "$report" ]; then
+          echo "Coverage report was not generated; cannot publish badge."
+          exit 1
+        fi
+        mkdir -p _site
+        python3 - "$report" <<'PY'
+        import sys
+        import xml.etree.ElementTree as ET
+
+        coverage = ET.parse(sys.argv[1]).getroot()
+        percent = round(float(coverage.attrib["line-rate"]) * 100)
+        color = "#4c1" if percent >= 80 else "#dfb317" if percent >= 60 else "#e05d44"
+        label_width = 74
+        value = f"{percent}%"
+        value_width = max(34, len(value) * 7 + 12)
+        width = label_width + value_width
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="coverage: {value}">
+          <linearGradient id="b" x2="0" y2="100%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".1"/>
+            <stop offset="1" stop-opacity=".1"/>
+          </linearGradient>
+          <clipPath id="r"><rect width="{width}" height="20" rx="3"/></clipPath>
+          <g clip-path="url(#r)">
+            <rect width="{label_width}" height="20" fill="#555"/>
+            <rect x="{label_width}" width="{value_width}" height="20" fill="{color}"/>
+            <rect width="{width}" height="20" fill="url(#b)"/>
+          </g>
+          <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,sans-serif" font-size="11">
+            <text x="{label_width / 2}" y="15">coverage</text>
+            <text x="{label_width + value_width / 2}" y="15">{value}</text>
+          </g>
+        </svg>'''
+        with open("_site/coverage.svg", "w", encoding="utf-8") as file:
+            file.write(svg)
+        PY
+    - name: Upload badge for Pages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-badge
+        path: _site/coverage.svg
+
+  deploy-pages:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download badge
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-badge
+          path: _site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

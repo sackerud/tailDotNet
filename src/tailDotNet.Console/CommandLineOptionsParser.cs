@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace tailDotNet.Console;
 
 internal static class CommandLineOptionsParser
@@ -203,7 +201,7 @@ internal static class CommandLineOptionsParser
             return true;
         }
 
-        error = $"Invalid line count: {value}";
+        error = $"Invalid line count: '{value}'";
         return false;
     }
 
@@ -216,7 +214,7 @@ internal static class CommandLineOptionsParser
             return true;
         }
 
-        error = $"Invalid sleep interval: {value}";
+        error = $"Invalid sleep interval: '{value}'";
         return false;
     }
 
