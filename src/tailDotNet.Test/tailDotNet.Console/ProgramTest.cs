@@ -79,4 +79,29 @@ public class ProgramTest
 
         Assert.AreEqual($"keep me{Environment.NewLine}and me{Environment.NewLine}", output.ToString());
     }
+
+    [TestMethod]
+    public void Program_warns_if_the_requested_file_does_not_exist()
+    {
+        var originalOutput = System.Console.Out;
+        var originalError = System.Console.Error;
+        var originalEnvironment = Program.CurrentEnvironment;
+        var fakeEnvironment = new FakeEnvironment();
+        using var output = new StringWriter();
+        try
+        {
+            Program.CurrentEnvironment = fakeEnvironment;
+            System.Console.SetError(output);
+            System.Console.SetOut(output);
+            Program.Main(["--lines=2", "nonexistent.txt"]);
+        }
+        finally
+        {
+            Program.CurrentEnvironment = originalEnvironment;
+            System.Console.SetError(originalError);
+            System.Console.SetOut(originalOutput);
+        }
+        Assert.AreEqual(0, fakeEnvironment.LastExitCode);
+        Assert.Contains("nonexistent.txt does not exist", output.ToString());
+    }
 }

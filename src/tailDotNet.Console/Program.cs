@@ -23,7 +23,10 @@ public static class Program
                     if (CurrentEnvironment is not RealEnvironment) return;
                 }
 
-                System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(TailOptionsToFileWatchConfiguration(Options)));
+                var configuration = TailOptionsToFileWatchConfiguration(Options);
+                if (configuration == null) return;
+
+                System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(configuration));
 
                 if (Options.Follow) StartFileWatch(Options);
             }
@@ -68,6 +71,8 @@ public static class Program
         if (options.Version) SpitVersionInfoAndExit(options);
 
         var conf = TailOptionsToFileWatchConfiguration(options);
+        if (conf == null) return;
+
         var sleeper = new ThreadSleeper();
         var streamReader = new TailStreamReader(conf.FileName);
         var fileWatcher = new FileWatcher(streamReader, sleeper, conf);
@@ -96,6 +101,7 @@ public static class Program
         {
             System.Console.WriteLine(assertionResult.AssertionFailedReason);
             CurrentEnvironment.Exit(0);
+            return null;
         }
 
         var conf = new FileWatchConfiguration
