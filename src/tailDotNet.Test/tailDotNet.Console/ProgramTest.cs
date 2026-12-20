@@ -28,6 +28,34 @@ public class ProgramTest
     }
 
     [TestMethod]
+    public void Unhandled_exception_handler_writes_exception_and_exits_with_error_code()
+    {
+        var originalEnvironment = Program.CurrentEnvironment;
+        var originalOutput = System.Console.Out;
+        using var output = new StringWriter();
+        var fakeEnvironment = new FakeEnvironment();
+        var exception = new InvalidOperationException("test failure");
+
+        try
+        {
+            Program.CurrentEnvironment = fakeEnvironment;
+            System.Console.SetOut(output);
+
+            Program.UnhandledExceptionHandler(null, new UnhandledExceptionEventArgs(exception, false));
+        }
+        finally
+        {
+            System.Console.SetOut(originalOutput);
+            Program.CurrentEnvironment = originalEnvironment;
+        }
+
+        Assert.Contains("An unexpected exception occured.", output.ToString());
+        Assert.Contains(exception.ToString(), output.ToString());
+        Assert.Contains("Terminating...", output.ToString());
+        Assert.AreEqual(1, fakeEnvironment.LastExitCode);
+    }
+
+    [TestMethod]
     public void Main_writes_the_requested_trailing_lines_from_the_named_file()
     {
         var fileName = Path.Combine(Path.GetTempPath(), $"tailDotNet-{Guid.NewGuid():N}.log");

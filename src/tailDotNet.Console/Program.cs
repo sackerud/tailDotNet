@@ -34,7 +34,7 @@ public static class Program
         }
     }
 
-    private static void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
+    internal static void UnhandledExceptionHandler(object sender, UnhandledExceptionEventArgs e)
     {
         System.Console.WriteLine($"An unexpected exception occured. Stack trace:{Environment.NewLine}{e.ExceptionObject.ToString()}");
         System.Console.WriteLine("Terminating...");
