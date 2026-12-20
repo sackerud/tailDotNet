@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace tailDotNet.Console;
 
 internal static class CommandLineOptionsParser
