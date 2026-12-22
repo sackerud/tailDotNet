@@ -31,6 +31,22 @@ public class ConsoleObserverTest
     }
 
     [TestMethod]
+    public void OnNext_changes_console_color_for_warning_and_error_strings()
+    {
+        var consoleOutput = new FakeConsoleOutput();
+        var observer = new ConsoleObserver(consoleOutput);
+
+        observer.OnNext(new TailPayload { TailEvent = FileEvent.TailGrown, TailString = "ready" });
+        Assert.AreEqual(ConsoleColor.Gray, consoleOutput.ForegroundColor);
+        observer.OnNext(new TailPayload { TailEvent = FileEvent.TailGrown, TailString = "warning" });
+        Assert.AreEqual(ConsoleColor.Yellow, consoleOutput.ForegroundColor);
+        observer.OnNext(new TailPayload { TailEvent = FileEvent.TailGrown, TailString = "healthy" });
+        Assert.AreEqual(ConsoleColor.Gray, consoleOutput.ForegroundColor);
+        observer.OnNext(new TailPayload { TailEvent = FileEvent.TailGrown, TailString = "error" });
+        Assert.AreEqual(ConsoleColor.Red, consoleOutput.ForegroundColor);
+    }
+
+    [TestMethod]
     public void OnError_and_OnCompleted_throw_their_errors()
     {
         var observer = new ConsoleObserver();
@@ -39,5 +55,16 @@ public class ConsoleObserverTest
         var actual = Assert.ThrowsExactly<InvalidOperationException>(() => observer.OnError(expected));
         Assert.AreSame(expected, actual);
         Assert.ThrowsExactly<NotImplementedException>(observer.OnCompleted);
+    }
+
+    private sealed class FakeConsoleOutput : IConsoleOutput
+    {
+        private readonly ConsoleColor _defaultForegroundColor = ConsoleColor.Gray;
+
+        public ConsoleColor ForegroundColor { get; set; } = ConsoleColor.Gray;
+
+        public void ResetColor() => ForegroundColor = _defaultForegroundColor;
+
+        public void Write(string value) { }
     }
 }

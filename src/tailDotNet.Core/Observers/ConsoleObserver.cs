@@ -5,7 +5,18 @@
 /// </summary>
 public class ConsoleObserver : IObserver<TailPayload>
 {
+    private readonly IConsoleOutput _consoleOutput;
     private bool _firstPayloadWrittenToConsole = false;
+
+    public ConsoleObserver() : this(new SystemConsoleOutput())
+    {
+    }
+
+    internal ConsoleObserver(IConsoleOutput consoleOutput)
+    {
+        ArgumentNullException.ThrowIfNull(consoleOutput);
+        _consoleOutput = consoleOutput;
+    }
 
     public void OnNext(TailPayload value)
     {
@@ -14,7 +25,7 @@ public class ConsoleObserver : IObserver<TailPayload>
 
         ChangeConsoleForegroundColorIfStringContainsWarningOrError(value.TailString);
 
-        Console.Write(value.TailString);
+        _consoleOutput.Write(value.TailString);
 
         _firstPayloadWrittenToConsole = true;
     }
@@ -42,11 +53,11 @@ public class ConsoleObserver : IObserver<TailPayload>
 
         if (!hasWarning && !hasError)
         {
-            Console.ResetColor();
+            _consoleOutput.ResetColor();
             return;
         }
 
-        if (hasWarning) Console.ForegroundColor = ConsoleColor.Yellow;
-        if (hasError) Console.ForegroundColor = ConsoleColor.Red;
+        if (hasWarning) _consoleOutput.ForegroundColor = ConsoleColor.Yellow;
+        if (hasError) _consoleOutput.ForegroundColor = ConsoleColor.Red;
     }
 }
