@@ -104,4 +104,87 @@ public class ProgramTest
         Assert.AreEqual(0, fakeEnvironment.LastExitCode);
         Assert.Contains("nonexistent.txt does not exist", output.ToString());
     }
+
+    [TestMethod]
+    public void Program_warns_if_follow_argument_exist_filename_is_missing()
+    {
+        var originalOutput = System.Console.Out;
+        var originalError = System.Console.Error;
+        var originalEnvironment = Program.CurrentEnvironment;
+        var fakeEnvironment = new FakeEnvironment();
+        using var output = new StringWriter();
+        try
+        {
+            Program.CurrentEnvironment = fakeEnvironment;
+            System.Console.SetError(output);
+            System.Console.SetOut(output);
+            Program.Main(["--follow"]);
+        }
+        finally
+        {
+            Program.CurrentEnvironment = originalEnvironment;
+            System.Console.SetError(originalError);
+            System.Console.SetOut(originalOutput);
+        }
+        Assert.AreEqual(0, fakeEnvironment.LastExitCode);
+        Assert.StartsWith("You must specify a file to tail", output.ToString());
+    }
+
+    [TestMethod]
+    public void Program_print_unknown_option_and_shows_help_if_argument_is_unknown()
+    {
+        var originalOutput = System.Console.Out;
+        var originalError = System.Console.Error;
+        var originalEncoding = System.Console.OutputEncoding;
+        var originalEnvironment = Program.CurrentEnvironment;
+        var fakeEnvironment = new FakeEnvironment();
+        using var output = new StringWriter();
+        try
+        {
+            Program.CurrentEnvironment = fakeEnvironment;
+            System.Console.SetError(output);
+            System.Console.SetOut(output);
+            Program.Main(["--unknown-argument"]);
+        }
+        finally
+        {
+            Program.CurrentEnvironment = originalEnvironment;
+            System.Console.SetError(originalError);
+            System.Console.SetOut(originalOutput);
+            System.Console.OutputEncoding = originalEncoding;
+        }
+
+        Assert.Contains("Unknown option: --unknown-argument", output.ToString());
+        Assert.Contains("Usage: tail", output.ToString());
+        Assert.AreEqual(0, fakeEnvironment.LastExitCode);
+    }
+
+
+    [TestMethod]
+    public void Program_shows_help_text()
+    {
+        var originalOutput = System.Console.Out;
+        var originalError = System.Console.Error;
+        var originalEncoding = System.Console.OutputEncoding;
+        var originalEnvironment = Program.CurrentEnvironment;
+        var fakeEnvironment = new FakeEnvironment();
+        using var output = new StringWriter();
+        try
+        {
+            Program.CurrentEnvironment = fakeEnvironment;
+            System.Console.SetError(output);
+            System.Console.SetOut(output);
+            Program.Main(["--help"]);
+        }
+        finally
+        {
+            Program.CurrentEnvironment = originalEnvironment;
+            System.Console.SetError(originalError);
+            System.Console.SetOut(originalOutput);
+            System.Console.OutputEncoding = originalEncoding;
+        }
+
+        Assert.StartsWith("Usage: tail", output.ToString());
+        Assert.AreEqual(0, fakeEnvironment.LastExitCode);
+    }
 }

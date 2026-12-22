@@ -3,7 +3,7 @@ tailDotNet
 
 Build status: [![.NET](https://github.com/sackerud/tailDotNet/actions/workflows/dotnet.yml/badge.svg)](https://github.com/sackerud/tailDotNet/actions/workflows/dotnet.yml)
 
-Code coverage: [![Coverage](https://sackerud.github.io/tailDotNet/coverage.svg)](https://github.com/sackerud/tailDotNet/actions/workflows/dotnet.yml)
+Code coverage: [![Coverage](https://sackerud.github.io/tailDotNet/coverage.svg)](https://sackerud.github.io/tailDotNet/coverage-report/index.html) · [Detailed HTML report](https://sackerud.github.io/tailDotNet/coverage-report/index.html)
 
 An implementation of the UNIX tail command in .Net.
 
