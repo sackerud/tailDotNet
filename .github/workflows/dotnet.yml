@@ -64,16 +64,18 @@ jobs:
         name: code-coverage
         path: "**/TestResults/**/coverage.cobertura.xml"
         if-no-files-found: warn
-    - name: Generate coverage badge
+    - name: Generate coverage report and badge
       if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       shell: bash
       run: |
         report=$(find . -path '*/TestResults/*/coverage.cobertura.xml' -print -quit)
         if [ -z "$report" ]; then
-          echo "Coverage report was not generated; cannot publish badge."
+          echo "Coverage report was not generated; cannot publish coverage site."
           exit 1
         fi
         mkdir -p _site
+        dotnet tool install dotnet-reportgenerator-globaltool --tool-path .tools
+        .tools/reportgenerator "-reports:$report" "-targetdir:_site/coverage-report" "-reporttypes:Html"
         python3 - "$report" <<'PY'
         import sys
         import xml.etree.ElementTree as ET
@@ -103,13 +105,27 @@ jobs:
         </svg>'''
         with open("_site/coverage.svg", "w", encoding="utf-8") as file:
             file.write(svg)
+
+        with open("_site/index.html", "w", encoding="utf-8") as file:
+            file.write(f'''<!doctype html>
+        <html lang="en">
+        <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tailDotNet code coverage</title></head>
+        <body>
+          <main>
+            <h1>tailDotNet code coverage</h1>
+            <p>Line coverage: {percent}%</p>
+            <p><a href="coverage-report/index.html">Open the detailed HTML coverage report</a></p>
+            <p><a href="coverage.svg">Coverage badge SVG</a></p>
+          </main>
+        </body>
+        </html>''')
         PY
-    - name: Upload badge for Pages
+    - name: Upload coverage site for Pages
       if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       uses: actions/upload-artifact@v4
       with:
-        name: coverage-badge
-        path: _site/coverage.svg
+        name: coverage-site
+        path: _site
 
   deploy-pages:
     needs: build
@@ -122,10 +138,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download badge
+      - name: Download coverage site
         uses: actions/download-artifact@v4
         with:
-          name: coverage-badge
+          name: coverage-site
           path: _site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
