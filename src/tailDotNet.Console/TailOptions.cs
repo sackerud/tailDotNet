@@ -12,6 +12,7 @@ public class TailOptions
     public string InclusionRegExFilter { get; set; }
     public int Lines { get; set; } = 10;
     public double SleepIntervalInSeconds { get; set; } = 1.0d;
+    public bool ShowFileSizeStatus { get; set; }
     public bool Version { get; set; }
     internal bool VersionIncludesApplicationName { get; set; }
     public string Filename { get; set; }
@@ -26,6 +27,7 @@ public class TailOptions
                -ir <regex>                Write only lines matching this regular expression
                -n, --lines <number>       Output the last N lines (default: 10)
                -s, --sleep-interval <s>   Poll interval in seconds with -f (default: 1.0)
+                   --status               Show live file size in the terminal status bar
                -~, --version              Output version information and exit
                -h, --help                 Display this help screen";
     }

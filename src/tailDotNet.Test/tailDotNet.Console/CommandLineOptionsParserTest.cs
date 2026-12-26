@@ -25,6 +25,33 @@ public class CommandLineOptionsParserTest
     }
 
     [TestMethod]
+    public void Status_option_should_enable_file_size_overlay()
+    {
+        var parsed = CommandLineOptionsParser.TryParse(
+            ["--status", "app.log"],
+            out var options,
+            out var showHelp,
+            out var error);
+
+        Assert.IsTrue(parsed, error);
+        Assert.IsFalse(showHelp);
+        Assert.IsTrue(options.ShowFileSizeStatus);
+    }
+
+    [TestMethod]
+    public void Status_option_should_not_accept_a_value()
+    {
+        var parsed = CommandLineOptionsParser.TryParse(
+            ["--status=true", "app.log"],
+            out _,
+            out _,
+            out var error);
+
+        Assert.IsFalse(parsed);
+        Assert.AreEqual("Option --status does not accept a value.", error);
+    }
+
+    [TestMethod]
     public void Regex_filters_should_be_parsed_from_short_options()
     {
         var parsed = CommandLineOptionsParser.TryParse(

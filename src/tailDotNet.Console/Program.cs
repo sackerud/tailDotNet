@@ -23,12 +23,14 @@ public static class Program
                     if (CurrentEnvironment is not RealEnvironment) return;
                 }
 
-                var configuration = TailOptionsToFileWatchConfiguration(Options);
+                var statusBar = Options.ShowFileSizeStatus ? new FileSizeStatusBar(Options.Filename) : null;
+                var configuration = TailOptionsToFileWatchConfiguration(Options, statusBar);
                 if (configuration == null) return;
 
                 System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(configuration));
+                statusBar?.Refresh();
 
-                if (Options.Follow) StartFileWatch(Options);
+                if (Options.Follow) StartFileWatch(Options, statusBar);
             }
         }
         finally
@@ -66,11 +68,11 @@ public static class Program
         return true;
     }
 
-    private static void StartFileWatch(TailOptions options)
+    private static void StartFileWatch(TailOptions options, FileSizeStatusBar statusBar)
     {
         if (options.Version) SpitVersionInfoAndExit(options);
 
-        var conf = TailOptionsToFileWatchConfiguration(options);
+        var conf = TailOptionsToFileWatchConfiguration(options, statusBar);
         if (conf == null) return;
 
         var sleeper = new ThreadSleeper();
@@ -94,7 +96,9 @@ public static class Program
         return Assembly.GetExecutingAssembly().GetName().Version;
     }
 
-    private static FileWatchConfiguration TailOptionsToFileWatchConfiguration(TailOptions options)
+    private static FileWatchConfiguration TailOptionsToFileWatchConfiguration(
+        TailOptions options,
+        FileSizeStatusBar statusBar = null)
     {
         var assertionResult = AssertFileExists(options);
         if (!assertionResult.FileExists)
@@ -107,7 +111,9 @@ public static class Program
         var conf = new FileWatchConfiguration
         {
             PollIntervalInMs = (int)options.SleepIntervalInSeconds * 1000,
-            Observer = new ConsoleObserver(),
+            Observer = statusBar == null
+                ? new ConsoleObserver()
+                : new ConsoleObserver(statusBar.Refresh),
             FileName = options.Filename,
             NumberOfLinesToOutputWhenWatchingStarts = options.Lines
         };

@@ -6,16 +6,26 @@
 public class ConsoleObserver : IObserver<TailPayload>
 {
     private readonly IConsoleOutput _consoleOutput;
+    private readonly Action _afterWrite;
     private bool _firstPayloadWrittenToConsole = false;
 
-    public ConsoleObserver() : this(new SystemConsoleOutput())
+    public ConsoleObserver() : this(new SystemConsoleOutput(), null)
     {
     }
 
-    internal ConsoleObserver(IConsoleOutput consoleOutput)
+    public ConsoleObserver(Action afterWrite) : this(new SystemConsoleOutput(), afterWrite)
+    {
+    }
+
+    internal ConsoleObserver(IConsoleOutput consoleOutput) : this(consoleOutput, null)
+    {
+    }
+
+    internal ConsoleObserver(IConsoleOutput consoleOutput, Action afterWrite)
     {
         ArgumentNullException.ThrowIfNull(consoleOutput);
         _consoleOutput = consoleOutput;
+        _afterWrite = afterWrite;
     }
 
     public void OnNext(TailPayload value)
@@ -26,8 +36,8 @@ public class ConsoleObserver : IObserver<TailPayload>
         ChangeConsoleForegroundColorIfStringContainsWarningOrError(value.TailString);
 
         _consoleOutput.Write(value.TailString);
-
         _firstPayloadWrittenToConsole = true;
+        _afterWrite?.Invoke();
     }
 
     public void OnError(Exception error)
