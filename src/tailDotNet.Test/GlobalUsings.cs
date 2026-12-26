@@ -1,4 +1,5 @@
 ﻿global using System;
+global using System.Collections.Generic;
 global using System.Diagnostics;
 global using System.IO;
 global using System.Reflection;
@@ -6,6 +7,7 @@ global using System.Text;
 global using System.Threading.Tasks;
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using tailDotNet.Console;
+global using tailDotNet.Console.Overlay;
 global using tailDotNet.Core;
 global using tailDotNet.Core.Configuration;
 global using tailDotNet.Core.Filtering;

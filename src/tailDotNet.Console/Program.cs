@@ -23,7 +23,7 @@ public static class Program
                     if (CurrentEnvironment is not RealEnvironment) return;
                 }
 
-                var statusBar = Options.ShowFileSizeStatus ? new FileSizeStatusBar(Options.Filename) : null;
+                var statusBar = Options.ShowFileSizeStatus ? new StatusBar(Options.Filename) : null;
                 var configuration = TailOptionsToFileWatchConfiguration(Options, statusBar);
                 if (configuration == null) return;
 
@@ -68,7 +68,7 @@ public static class Program
         return true;
     }
 
-    private static void StartFileWatch(TailOptions options, FileSizeStatusBar statusBar)
+    private static void StartFileWatch(TailOptions options, StatusBar statusBar)
     {
         if (options.Version) SpitVersionInfoAndExit(options);
 
@@ -98,7 +98,7 @@ public static class Program
 
     private static FileWatchConfiguration TailOptionsToFileWatchConfiguration(
         TailOptions options,
-        FileSizeStatusBar statusBar = null)
+        StatusBar statusBar = null)
     {
         var assertionResult = AssertFileExists(options);
         if (!assertionResult.FileExists)
