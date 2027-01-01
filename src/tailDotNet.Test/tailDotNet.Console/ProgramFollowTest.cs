@@ -30,7 +30,7 @@ public class ProgramFollowTest
         var processStarted = false;
         try
         {
-            File.WriteAllText(fileName, "existing line");
+            File.WriteAllText(fileName, $"existing line{Environment.NewLine}");
             processStarted = process.Start();
             Assert.IsTrue(processStarted, "The tail process did not start.");
             process.BeginOutputReadLine();
@@ -39,7 +39,7 @@ public class ProgramFollowTest
             Assert.AreSame(initialLine.Task, initialOutput, "The initial file contents were not written.");
             await Task.Delay(TimeSpan.FromMilliseconds(1100));
 
-            File.AppendAllText(fileName, $"{Environment.NewLine}followed line{Environment.NewLine}");
+            File.AppendAllText(fileName, $"followed line{Environment.NewLine}");
 
             var appendedOutput = await Task.WhenAny(followedLine.Task, Task.Delay(TimeSpan.FromSeconds(10)));
             Assert.AreSame(followedLine.Task, appendedOutput, "The appended file contents were not followed.");
