@@ -20,7 +20,7 @@ public class ProgramFollowTest
         process.StartInfo.ArgumentList.Add(typeof(Program).Assembly.Location);
         process.StartInfo.ArgumentList.Add("-f");
         process.StartInfo.ArgumentList.Add("-s");
-        process.StartInfo.ArgumentList.Add("1");
+        process.StartInfo.ArgumentList.Add("0.1");
         process.StartInfo.ArgumentList.Add(fileName);
         process.OutputDataReceived += (_, eventArgs) => {
             if (eventArgs.Data == "existing line") initialLine.TrySetResult(eventArgs.Data);
@@ -37,7 +37,7 @@ public class ProgramFollowTest
 
             var initialOutput = await Task.WhenAny(initialLine.Task, Task.Delay(TimeSpan.FromSeconds(10)));
             Assert.AreSame(initialLine.Task, initialOutput, "The initial file contents were not written.");
-            await Task.Delay(TimeSpan.FromMilliseconds(1100));
+            await Task.Delay(TimeSpan.FromMilliseconds(300));
 
             File.AppendAllText(fileName, $"followed line{Environment.NewLine}");
 
