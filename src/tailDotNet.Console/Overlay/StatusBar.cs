@@ -6,9 +6,7 @@ internal sealed class StatusBar
     private readonly Stopwatch _stopwatch;
     private readonly IStatusBarTerminal _terminal;
 
-    public StatusBar(string fileName) : this(fileName, new SystemStatusBarTerminal())
-    {
-    }
+    public StatusBar(string fileName) : this(fileName, new SystemStatusBarTerminal()) { }
 
     internal StatusBar(string fileName, IStatusBarTerminal terminal)
     {
@@ -90,16 +88,4 @@ internal sealed class StatusBar
         _fileInfo.Refresh();
         return _fileInfo.Length;
     }
-}
-
-internal interface IStatusBarTerminal
-{
-    bool IsOutputRedirected { get; }
-    int WindowWidth { get; }
-    int WindowTop { get; }
-    int CursorLeft { get; }
-    int CursorTop { get; }
-    ConsoleColor BackgroundColor { get; set; }
-    void SetCursorPosition(int left, int top);
-    void Write(string value);
 }
