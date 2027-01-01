@@ -29,15 +29,15 @@ $manifestDirectory = Join-Path $ManifestRoot "s\Sackerud\tailDotNet\$version"
 
 $manifestFiles = @{
 	"Sackerud.tailDotNet.yaml" = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.9.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
 PackageIdentifier: Sackerud.tailDotNet
 PackageVersion: $version
 DefaultLocale: en-US
 ManifestType: version
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
 "@
 	"Sackerud.tailDotNet.installer.yaml" = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: Sackerud.tailDotNet
 PackageVersion: $version
 InstallerType: portable
@@ -48,10 +48,10 @@ Installers:
 	Commands:
 	  - tail
 ManifestType: installer
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
 "@
 	"Sackerud.tailDotNet.locale.en-US.yaml" = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: Sackerud.tailDotNet
 PackageVersion: $version
 PackageLocale: en-US
@@ -68,7 +68,7 @@ Tags:
   - logs
   - command-line
 ManifestType: defaultLocale
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
 "@
 }
 
