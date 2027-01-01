@@ -27,14 +27,23 @@ internal sealed class StatusBar
 
         var cursorLeft = _terminal.CursorLeft;
         var cursorTop = _terminal.CursorTop;
+        var backgroundColor = _terminal.BackgroundColor;
         try
         {
             _terminal.SetCursorPosition(0, _terminal.WindowTop);
+            _terminal.BackgroundColor = ConsoleColor.DarkGray;
             _terminal.Write(status);
         }
         finally
         {
-            _terminal.SetCursorPosition(cursorLeft, cursorTop);
+            try
+            {
+                _terminal.BackgroundColor = backgroundColor;
+            }
+            finally
+            {
+                _terminal.SetCursorPosition(cursorLeft, cursorTop);
+            }
         }
     }
 
@@ -90,6 +99,7 @@ internal interface IStatusBarTerminal
     int WindowTop { get; }
     int CursorLeft { get; }
     int CursorTop { get; }
+    ConsoleColor BackgroundColor { get; set; }
     void SetCursorPosition(int left, int top);
     void Write(string value);
 }

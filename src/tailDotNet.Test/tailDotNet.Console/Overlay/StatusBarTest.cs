@@ -92,6 +92,8 @@ public class StatusBarTest
             new StatusBar(fileName, terminal).Refresh();
 
             Assert.Contains("File size: 1 KB", terminal.LastWrittenValue);
+            Assert.AreEqual(ConsoleColor.DarkGray, terminal.BackgroundColorAtWrite);
+            Assert.AreEqual(ConsoleColor.Black, terminal.BackgroundColor);
             Assert.AreEqual(2, terminal.CursorPositions.Count);
             Assert.AreEqual((0, terminal.WindowTop), terminal.CursorPositions[0]);
             Assert.AreEqual((terminal.InitialCursorLeft, terminal.InitialCursorTop), terminal.CursorPositions[1]);
@@ -112,6 +114,7 @@ public class StatusBarTest
             var statusBar = new StatusBar(fileName, terminal);
 
             Assert.ThrowsExactly<IOException>(() => statusBar.Refresh());
+            Assert.AreEqual(ConsoleColor.Black, terminal.BackgroundColor);
             Assert.AreEqual(2, terminal.CursorPositions.Count);
             Assert.AreEqual((terminal.InitialCursorLeft, terminal.InitialCursorTop), terminal.CursorPositions[1]);
         }
@@ -155,6 +158,8 @@ public class StatusBarTest
         public int InitialCursorTop { get; } = 9;
         public int CursorLeft { get; private set; } = 7;
         public int CursorTop { get; private set; } = 9;
+        public ConsoleColor BackgroundColor { get; set; } = ConsoleColor.Black;
+        public ConsoleColor BackgroundColorAtWrite { get; private set; }
         public int WriteCount { get; private set; }
         public string LastWrittenValue { get; private set; }
         public Exception WriteException { get; init; }
@@ -171,6 +176,7 @@ public class StatusBarTest
         {
             WriteCount++;
             LastWrittenValue = value;
+            BackgroundColorAtWrite = BackgroundColor;
             if (WriteException != null) throw WriteException;
         }
     }

@@ -7,6 +7,11 @@ internal sealed class SystemStatusBarTerminal : IStatusBarTerminal
     public int WindowTop => System.Console.WindowTop;
     public int CursorLeft => System.Console.CursorLeft;
     public int CursorTop => System.Console.CursorTop;
+    public ConsoleColor BackgroundColor
+    {
+        get => System.Console.BackgroundColor;
+        set => System.Console.BackgroundColor = value;
+    }
 
     public void SetCursorPosition(int left, int top) => System.Console.SetCursorPosition(left, top);
 
