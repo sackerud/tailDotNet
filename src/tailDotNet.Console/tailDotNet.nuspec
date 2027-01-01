@@ -27,6 +27,7 @@
       <dependency id="" version="" />
     </dependencies>-->
     <releaseNotes>
+      1.3.0 Adds support for showing the tailed file's live size in a status bar at the top of the terminal
       1.2.0 Bugfix for crashing when tailing a file with concurrent writes
       1.1.0 Adds support for filtering with regular expressions
       1.0.1 Adds support for outputting UTF8 characters
