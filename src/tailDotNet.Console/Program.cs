@@ -27,7 +27,7 @@ public static class Program
                 var configuration = TailOptionsToFileWatchConfiguration(Options, statusBar);
                 if (configuration == null) return;
 
-                System.Console.WriteLine(new FileTailSpitter().GetLastLinesFromFile(configuration));
+                System.Console.Write(new FileTailSpitter().GetLastLinesFromFile(configuration));
                 statusBar?.Refresh();
 
                 if (Options.Follow) StartFileWatch(Options, statusBar);
