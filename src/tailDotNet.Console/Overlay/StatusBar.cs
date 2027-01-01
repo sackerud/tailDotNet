@@ -49,7 +49,7 @@ internal sealed class StatusBar
 
     internal static string FormatStatus(TimeSpan timespan, long fileSizeInBytes, int terminalWidth)
     {
-        var availableWidth = terminalWidth - 1;
+        var availableWidth = terminalWidth;
         if (availableWidth <= 0) return string.Empty;
 
         var fileSize = $"File size: {FormatFileSize(fileSizeInBytes)}";

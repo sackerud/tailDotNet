@@ -8,8 +8,9 @@ public class StatusBarTest
     {
         var status = StatusBar.FormatStatus(TimeSpan.FromMilliseconds(10_001), 12345, 80);
 
-        Assert.AreEqual(79, status.Length);
+        Assert.AreEqual(80, status.Length);
         Assert.AreEqual("Total tailing time: 00:00:10 | File size: 12.06 KB", status.TrimStart());
+        Assert.IsTrue(status.EndsWith("12.06 KB", StringComparison.Ordinal));
         Assert.AreEqual(' ', status[0]);
     }
 
@@ -28,13 +29,14 @@ public class StatusBarTest
 
     [TestMethod]
     [DataRow(0, "")]
-    [DataRow(2, "s")]
+    [DataRow(1, "s")]
+    [DataRow(2, "es")]
     public void FormatStatus_handles_terminal_widths_that_cannot_fit_the_full_status(int width, string expected)
         => Assert.AreEqual(expected, StatusBar.FormatStatus(TimeSpan.Zero, 0, width));
 
     [TestMethod]
     public void FormatStatus_truncates_to_the_rightmost_characters_when_status_is_too_wide()
-        => Assert.AreEqual("bytes", StatusBar.FormatStatus(TimeSpan.Zero, 0, 6));
+        => Assert.AreEqual(" bytes", StatusBar.FormatStatus(TimeSpan.Zero, 0, 6));
 
     [TestMethod]
     public void FormatElapsedTime_formats_timespan_as_HH_MM_SS()
@@ -67,7 +69,7 @@ public class StatusBarTest
     public void Refresh_skips_drawing_when_terminal_has_no_available_width()
     {
         var fileName = CreateTemporaryFile();
-        var terminal = new FakeStatusBarTerminal { WindowWidth = 1 };
+        var terminal = new FakeStatusBarTerminal { WindowWidth = 0 };
         try
         {
             new StatusBar(fileName, terminal).Refresh();
