@@ -1,8 +1,10 @@
 ﻿global using System;
+global using System.Diagnostics;
 global using System.Globalization;
 global using System.IO;
 global using System.Reflection;
 global using System.Text;
+global using tailDotNet.Console.Overlay;
 global using tailDotNet.Core;
 global using tailDotNet.Core.Configuration;
 global using tailDotNet.Core.Filtering;

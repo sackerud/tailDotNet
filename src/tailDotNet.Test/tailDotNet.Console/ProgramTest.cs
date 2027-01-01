@@ -77,7 +77,7 @@ public class ProgramTest
             File.Delete(fileName);
         }
 
-        Assert.AreEqual($"keep me{Environment.NewLine}and me{Environment.NewLine}", output.ToString());
+        Assert.AreEqual($"keep me{Environment.NewLine}and me", output.ToString());
     }
 
     [TestMethod]

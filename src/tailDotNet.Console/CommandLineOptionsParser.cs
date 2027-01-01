@@ -98,6 +98,10 @@ internal static class CommandLineOptionsParser
                 options.Version = true;
                 options.VersionIncludesApplicationName = true;
                 return true;
+            case "--status":
+                if (inlineValue != null) return UnexpectedValue(option, out error);
+                options.ShowFileSizeStatus = true;
+                return true;
             case "--excludefilter":
                 if (!TryReadValue(option, inlineValue, args, ref index, out var exclusionFilter, out error)) return false;
                 options.ExclusionFilter = exclusionFilter;
