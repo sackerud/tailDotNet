@@ -52,13 +52,13 @@ internal sealed class StatusBar
 
         var fileSize = $"File size: {FormatFileSize(fileSizeInBytes)}";
         var elapsed = $"Total tailing time: {FormatElapsedTime(timespan)}";
-        fileSize = $"{elapsed} | {fileSize}";
-        if (fileSize.Length > availableWidth)
+        var fileSizeAndElapsed = $"{elapsed} | {fileSize}";
+        if (fileSizeAndElapsed.Length > availableWidth)
         {
-            fileSize = fileSize.Substring(fileSize.Length - availableWidth);
+            fileSizeAndElapsed = fileSizeAndElapsed.Substring(fileSizeAndElapsed.Length - availableWidth);
         }
 
-        return fileSize.PadLeft(availableWidth);
+        return fileSizeAndElapsed.PadLeft(availableWidth);
     }
 
     internal static string FormatFileSize(long fileSizeInBytes)
