@@ -9,17 +9,11 @@ public class ConsoleObserver : IObserver<TailPayload>
     private readonly Action _afterWrite;
     private bool _firstPayloadWrittenToConsole = false;
 
-    public ConsoleObserver() : this(new SystemConsoleOutput(), null)
-    {
-    }
+    public ConsoleObserver() : this(new SystemConsoleOutput(), null) { }
 
-    public ConsoleObserver(Action afterWrite) : this(new SystemConsoleOutput(), afterWrite)
-    {
-    }
+    public ConsoleObserver(Action afterWrite) : this(new SystemConsoleOutput(), afterWrite) { }
 
-    internal ConsoleObserver(IConsoleOutput consoleOutput) : this(consoleOutput, null)
-    {
-    }
+    internal ConsoleObserver(IConsoleOutput consoleOutput) : this(consoleOutput, null) { }
 
     internal ConsoleObserver(IConsoleOutput consoleOutput, Action afterWrite)
     {
@@ -40,15 +34,9 @@ public class ConsoleObserver : IObserver<TailPayload>
         _afterWrite?.Invoke();
     }
 
-    public void OnError(Exception error)
-    {
-        throw error;
-    }
+    public void OnError(Exception error) => throw error;
 
-    public void OnCompleted()
-    {
-        throw new NotImplementedException();
-    }
+    public void OnCompleted() => throw new NotImplementedException();
 
     private void ChangeConsoleForegroundColorIfStringContainsWarningOrError(string s)
     {
